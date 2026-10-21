@@ -1,0 +1,136 @@
+{
+  "categories": [
+    {
+      "slug": "daily-vitamins",
+      "name": "Daily vitamins",
+      "description": "Straightforward daily vitamins with the amount printed on the label.",
+      "sort_order": 1
+    },
+    {
+      "slug": "minerals",
+      "name": "Minerals",
+      "description": "Everyday mineral tablets and capsules, clearly labelled.",
+      "sort_order": 2
+    },
+    {
+      "slug": "everyday-care",
+      "name": "Everyday care",
+      "description": "Simple daily extras for a regular routine.",
+      "sort_order": 3
+    }
+  ],
+  "products": [
+    {
+      "category_slug": "daily-vitamins",
+      "name": "Vitamin C 500mg",
+      "slug": "vitamin-c",
+      "description": "<p>Vitamin C tablets in two labelled strengths. Choose 500mg or 1000mg on this page. The strength you pick is what goes in the basket.</p><h2>What you can order</h2><ul><li>500mg — 120 tablets</li><li>1000mg — 90 tablets</li><li>Strength printed on the label</li></ul><h2>Storage</h2><p>Keep the bottle closed, in a cool dry place, away from direct sunlight. Food supplements are not a substitute for a varied diet.</p>",
+      "price": "7.49",
+      "image_url": "/images/products/vitamin-c.svg",
+      "image_alt": "Vitamin C tablets bottle",
+      "is_bestseller": false,
+      "is_featured": true,
+      "seo_title": "Vitamin C 500mg | Northline",
+      "seo_description": "Vitamin C tablets, 500mg, 120 per bottle. Clear labelling and tracked UK delivery from Northline.",
+      "sort_order": 1
+    },
+    {
+      "category_slug": "daily-vitamins",
+      "name": "Vitamin C 1000mg",
+      "slug": "vitamin-c-1000mg",
+      "description": "<p>Vitamin C tablets in two labelled strengths. Choose 500mg or 1000mg on this page. The strength you pick is what goes in the basket.</p><h2>What you can order</h2><ul><li>500mg — 120 tablets</li><li>1000mg — 90 tablets</li><li>Strength printed on the label</li></ul><h2>Storage</h2><p>Keep the bottle closed, in a cool dry place, away from direct sunlight. Food supplements are not a substitute for a varied diet.</p>",
+      "price": "11.99",
+      "image_url": "/images/products/vitamin-c.svg",
+      "image_alt": "Vitamin C 1000mg tablets bottle",
+      "is_bestseller": false,
+      "is_featured": false,
+      "seo_title": "Vitamin C 1000mg | Northline",
+      "seo_description": "Vitamin C tablets, 1000mg, 90 per bottle. Clear labelling and tracked UK delivery from Northline.",
+      "sort_order": 2
+    },
+    {
+      "category_slug": "daily-vitamins",
+      "name": "Vitamin D3",
+      "slug": "vitamin-d3",
+      "description": "<p>Vitamin D3 tablets, 1000 IU per tablet, 90 tablets per bottle. A simple daily vitamin with the amount shown on the pack.</p><h2>In the bottle</h2><ul><li>90 tablets</li><li>1000 IU vitamin D3 per tablet</li><li>Clear labelling</li></ul><p>Food supplements are not a substitute for a varied diet and are not medicines.</p>",
+      "price": "8.99",
+      "image_url": "/images/products/vitamin-d3.svg",
+      "image_alt": "Vitamin D3 tablets bottle",
+      "is_bestseller": true,
+      "is_featured": true,
+      "seo_title": "Vitamin D3 1000 IU | Northline",
+      "seo_description": "Vitamin D3 tablets, 1000 IU, 90 per bottle. Everyday vitamins from Northline with tracked UK delivery.",
+      "sort_order": 3
+    },
+    {
+      "category_slug": "daily-vitamins",
+      "name": "Daily Multivitamin",
+      "slug": "daily-multivitamin",
+      "description": "<p>A once-a-day multivitamin tablet. Each bottle contains 30 tablets, with the vitamin and mineral amounts listed on the label.</p><h2>In the bottle</h2><ul><li>30 tablets</li><li>One tablet a day</li><li>Vitamin and mineral amounts printed on the pack</li></ul><p>Food supplements are not a substitute for a varied diet and are not medicines.</p>",
+      "price": "9.99",
+      "image_url": "/images/products/multivitamin.svg",
+      "image_alt": "Daily multivitamin bottle",
+      "is_bestseller": true,
+      "is_featured": true,
+      "seo_title": "Daily Multivitamin | Northline",
+      "seo_description": "A 30-tablet daily multivitamin with amounts printed on the label. Tracked UK delivery from Northline.",
+      "sort_order": 4
+    },
+    {
+      "category_slug": "minerals",
+      "name": "Magnesium Glycinate 200mg",
+      "slug": "magnesium-glycinate",
+      "description": "<p>Magnesium glycinate capsules in two labelled strengths. Choose 200mg or 400mg on this page. Each bottle contains 60 capsules.</p><ul><li>200mg or 400mg magnesium per capsule</li><li>60 capsules</li><li>Strength printed on the label</li></ul><p>Store in a cool, dry place. Food supplements are not medicines.</p>",
+      "price": "12.99",
+      "image_url": "/images/products/magnesium.svg",
+      "image_alt": "Magnesium glycinate capsules",
+      "is_bestseller": true,
+      "is_featured": true,
+      "seo_title": "Magnesium Glycinate 200mg | Northline",
+      "seo_description": "Magnesium glycinate capsules, 200mg, 60 per bottle. Clear labelling and tracked UK delivery.",
+      "sort_order": 5
+    },
+    {
+      "category_slug": "minerals",
+      "name": "Magnesium Glycinate 400mg",
+      "slug": "magnesium-glycinate-400mg",
+      "description": "<p>Magnesium glycinate capsules in two labelled strengths. Choose 200mg or 400mg on this page. Each bottle contains 60 capsules.</p><ul><li>200mg or 400mg magnesium per capsule</li><li>60 capsules</li><li>Strength printed on the label</li></ul><p>Store in a cool, dry place. Food supplements are not medicines.</p>",
+      "price": "18.99",
+      "image_url": "/images/products/magnesium.svg",
+      "image_alt": "Magnesium glycinate 400mg capsules",
+      "is_bestseller": false,
+      "is_featured": false,
+      "seo_title": "Magnesium Glycinate 400mg | Northline",
+      "seo_description": "Magnesium glycinate capsules, 400mg, 60 per bottle. Clear labelling and tracked UK delivery.",
+      "sort_order": 6
+    },
+    {
+      "category_slug": "minerals",
+      "name": "Zinc 15mg",
+      "slug": "zinc",
+      "description": "<p>Zinc tablets, 15mg per tablet. Each bottle contains 90 tablets.</p><ul><li>90 tablets</li><li>15mg zinc per tablet</li><li>Clear labelling</li></ul><p>Store in a cool, dry place. Food supplements are not medicines.</p>",
+      "price": "6.99",
+      "image_url": "/images/products/zinc.svg",
+      "image_alt": "Zinc tablets bottle",
+      "is_bestseller": false,
+      "is_featured": false,
+      "seo_title": "Zinc Tablets | Northline",
+      "seo_description": "Zinc tablets, 90 per bottle. Everyday minerals from Northline with tracked UK delivery.",
+      "sort_order": 7
+    },
+    {
+      "category_slug": "everyday-care",
+      "name": "Omega-3 Fish Oil",
+      "slug": "omega-3",
+      "description": "<p>Omega-3 fish oil softgels. Each bottle contains 60 softgels, with EPA and DHA amounts printed on the label.</p><ul><li>60 softgels</li><li>EPA and DHA listed on the pack</li><li>Clear labelling</li></ul><p>Store in a cool, dry place. Food supplements are not a substitute for a varied diet.</p>",
+      "price": "14.99",
+      "image_url": "/images/products/omega-3.svg",
+      "image_alt": "Omega-3 fish oil softgels",
+      "is_bestseller": false,
+      "is_featured": true,
+      "seo_title": "Omega-3 Fish Oil | Northline",
+      "seo_description": "Omega-3 fish oil softgels, 60 per bottle. Clear labelling and tracked UK delivery from Northline.",
+      "sort_order": 8
+    }
+  ]
+}

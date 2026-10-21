@@ -1,0 +1,47 @@
+[
+  {
+    "title": "Welcome to Northline",
+    "slug": "welcome-to-northline",
+    "excerpt": "A short introduction to the Northline catalogue, delivery, and how orders work.",
+    "body": "<p>Northline is a small UK shop for everyday vitamins, minerals, and simple daily supplements.</p><p>Every product page lists what is in the bottle and how it is labelled. Orders ship with Royal Mail Special Delivery, and you pay from a link we email after checkout.</p><p>Browse the <a href=\"/products\">catalogue</a> or <a href=\"/contact\">contact us</a> if you have a question about an order.</p><p>Food supplements are not medicines and are not a substitute for a varied diet.</p>",
+    "cover_image_url": "/images/news/welcome.svg",
+    "cover_image_alt": "Northline catalogue",
+    "author_name": "Northline",
+    "is_published": true,
+    "is_featured": true,
+    "published_at": "2026-08-04T09:00:00Z",
+    "seo_title": "Welcome to Northline",
+    "seo_description": "Everyday vitamins and minerals from Northline, with clear labelling and tracked UK delivery.",
+    "sort_order": 1
+  },
+  {
+    "title": "How to read a supplement label",
+    "slug": "how-to-read-a-supplement-label",
+    "excerpt": "What the strength, serving, and storage lines on a Northline label are there to tell you.",
+    "body": "<p>A useful label answers three questions before you buy: what is in the pack, how much of it there is, and how to store it.</p><h2>Strength</h2><p>Where a product is offered in more than one strength, such as Vitamin C, the amount is part of the product name and is printed on the bottle. Pick the strength you want on the product page before you add it to the basket.</p><h2>Quantity</h2><p>The product description says how many tablets, capsules, or softgels are in the bottle.</p><h2>Storage</h2><p>Keep bottles closed, in a cool dry place, away from direct sunlight.</p><p>This is shopping information, not health advice. Food supplements are not medicines.</p>",
+    "cover_image_url": "/images/news/labels.svg",
+    "cover_image_alt": "Reading a supplement label",
+    "author_name": "Northline",
+    "is_published": true,
+    "is_featured": true,
+    "published_at": "2026-09-02T09:00:00Z",
+    "seo_title": "How to read a supplement label | Northline",
+    "seo_description": "How Northline labels show strength, quantity, and storage before you order.",
+    "sort_order": 2
+  },
+  {
+    "title": "Delivery and payment",
+    "slug": "delivery-and-payment",
+    "excerpt": "Checkout emails a payment link. Paid orders ship with Royal Mail Special Delivery.",
+    "body": "<p>Checkout collects your address and reserves the order. We email a payment link straight away. The order ships once that payment is completed.</p><h2>Delivery</h2><p>UK orders use Royal Mail Special Delivery Guaranteed by 1pm. Order before 4pm on a working day for same-day dispatch. Delivery is free on orders over £200.</p><h2>First order</h2><p>Newsletter subscribers can use the code FIRST10 for 10% off a first order.</p>",
+    "cover_image_url": "/images/news/delivery.svg",
+    "cover_image_alt": "Tracked UK delivery",
+    "author_name": "Northline",
+    "is_published": true,
+    "is_featured": true,
+    "published_at": "2026-09-18T09:00:00Z",
+    "seo_title": "Delivery and payment | Northline",
+    "seo_description": "How Northline checkout, payment links, and Royal Mail delivery work.",
+    "sort_order": 3
+  }
+]

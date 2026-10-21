@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-label="Vitamin D3">
+  <rect width="640" height="640" fill="#f5f6f7"/>
+  <rect x="286" y="108" width="68" height="46" rx="12" fill="#e0a82e"/>
+  <rect x="214" y="146" width="212" height="360" rx="36" fill="#0b1424"/>
+  <rect x="238" y="196" width="164" height="150" rx="14" fill="#ffffff"/>
+  <text x="320" y="248" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#0b1424">Vitamin D3</text>
+  <rect x="268" y="268" width="104" height="8" rx="4" fill="#f0c14a"/>
+  <rect x="278" y="290" width="84" height="6" rx="3" fill="#e6e8ec"/>
+  <rect x="292" y="306" width="56" height="6" rx="3" fill="#e6e8ec"/>
+</svg>

@@ -1,0 +1,84 @@
+{
+    "categories": [
+        {
+            "slug": "checkout-catalogue",
+            "name": "Checkout catalogue",
+            "description": "Products transferred from the Evora Pharma basket. Not shown in the Northline shop.",
+            "sort_order": 99
+        }
+    ],
+    "products": [
+        {
+            "name": "Retaklik Research Kit \u2014 20mg",
+            "slug": "retaklik-research-kit-20mg",
+            "external_variant_id": "58295343743311",
+            "price": "109.99",
+            "image_alt": "Retaklik Research Kit \u2014 20mg product image",
+            "sort_order": 0
+        },
+        {
+            "name": "Retaklik Research Kit",
+            "slug": "retaklik-research-kit",
+            "external_variant_id": "58295344365903",
+            "price": "127.99",
+            "image_alt": "Retaklik Research Kit product image",
+            "sort_order": 1
+        },
+        {
+            "name": "Retaklik Research Kit \u2014 60mg",
+            "slug": "retaklik-research-kit-60mg",
+            "external_variant_id": "58295344398671",
+            "price": "179.99",
+            "image_alt": "Retaklik Research Kit \u2014 60mg product image",
+            "sort_order": 2
+        },
+        {
+            "name": "Klikjaro Research Kit \u2014 20mg",
+            "slug": "klikjaro-research-kit-20mg",
+            "external_variant_id": "58295344234831",
+            "price": "89.99",
+            "image_alt": "Klikjaro Research Kit \u2014 20mg product image",
+            "sort_order": 3
+        },
+        {
+            "name": "Klikjaro Research Kit \u2014 40mg",
+            "slug": "klikjaro-research-kit-40mg",
+            "external_variant_id": "58295344431439",
+            "price": "139.99",
+            "image_alt": "Klikjaro Research Kit \u2014 40mg product image",
+            "sort_order": 4
+        },
+        {
+            "name": "Klikjaro Research Kit",
+            "slug": "klikjaro-research-kit",
+            "external_variant_id": "58295344464207",
+            "price": "189.99",
+            "image_alt": "Klikjaro Research Kit product image",
+            "sort_order": 5
+        },
+        {
+            "name": "Wolverineklik Research Kit",
+            "slug": "wolverineklik-research-kit",
+            "external_variant_id": "58295344300367",
+            "price": "99.99",
+            "image_alt": "Wolverineklik Research Kit 40mg",
+            "sort_order": 6
+        },
+        {
+            "name": "Klik-GHK Research Kit",
+            "slug": "klik-ghk-research-kit",
+            "external_variant_id": "58356832207183",
+            "price": "109.00",
+            "image_alt": "Klik-GHK GHK-Cu 100mg research kit",
+            "sort_order": 7
+        },
+        {
+            "name": "Retaklik 2.0 Research Kit",
+            "slug": "retaklik-2-0-research-kit",
+            "external_variant_id": "58356835451215",
+            "price": "139.99",
+            "image_alt": "Retaklik 2.0 45mg research kit",
+            "sort_order": 8
+        }
+    ]
+}

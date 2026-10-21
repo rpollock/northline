@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Cart;
+use App\Models\Product;
+use App\Services\CartService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+class BasketHandoffController extends Controller
+{
+    public function __construct(private CartService $carts) {}
+
+    public function store(Request $request): RedirectResponse
+    {
+        $this->validateOrigin($request);
+
+        $decoded = json_decode((string) $request->input('items'), true);
+        if (! is_array($decoded) || $decoded === [] || count($decoded) > 20) {
+            throw ValidationException::withMessages([
+                'items' => 'Your basket could not be transferred. Please return to the shop and try again.',
+            ]);
+        }
+
+        $quantities = [];
+        foreach ($decoded as $line) {
+            $externalId = trim((string) ($line['external_variant_id'] ?? ''));
+            $quantity = filter_var($line['quantity'] ?? null, FILTER_VALIDATE_INT);
+
+            if ($externalId === '' || ! preg_match('/^\d{6,32}$/', $externalId) || $quantity === false || $quantity < 1 || $quantity > 99) {
+                throw ValidationException::withMessages([
+                    'items' => 'Your basket contains an invalid product or quantity.',
+                ]);
+            }
+
+            $quantities[$externalId] = min(99, ($quantities[$externalId] ?? 0) + $quantity);
+        }
+
+        $products = Product::query()
+            ->whereIn('external_variant_id', array_keys($quantities))
+            ->get()
+            ->keyBy('external_variant_id');
+
+        if ($products->count() !== count($quantities)) {
+            throw ValidationException::withMessages([
+                'items' => 'One or more products are not available on the checkout site.',
+            ]);
+        }
+
+        $token = Str::random(64);
+
+        DB::transaction(function () use ($products, $quantities, $token): void {
+            $cart = Cart::query()->create([
+                'session_id' => null,
+                'status' => 'active',
+                'handoff_token_hash' => hash('sha256', $token),
+                'handoff_expires_at' => now()->addMinutes(15),
+            ]);
+
+            foreach ($quantities as $externalId => $quantity) {
+                $product = $products->get($externalId);
+                $cart->items()->create([
+                    'product_id' => $product->id,
+                    'quantity' => $quantity,
+                    'unit_price' => $product->price,
+                ]);
+            }
+        });
+
+        return redirect()->route('checkout.handoff.consume', ['token' => $token]);
+    }
+
+    public function consume(string $token): RedirectResponse
+    {
+        abort_unless(preg_match('/^[A-Za-z0-9]{64}$/', $token), 404);
+
+        $cart = Cart::query()
+            ->where('handoff_token_hash', hash('sha256', $token))
+            ->where('status', 'active')
+            ->where('handoff_expires_at', '>', now())
+            ->firstOrFail();
+
+        $cart->forceFill([
+            'handoff_token_hash' => null,
+            'handoff_expires_at' => null,
+        ])->save();
+
+        $this->carts->claimHandoffCart($cart);
+
+        return redirect()
+            ->route('checkout.show')
+            ->with('status', 'Your basket has been transferred securely.');
+    }
+
+    private function validateOrigin(Request $request): void
+    {
+        $allowedOrigin = rtrim((string) config('services.storefront.origin'), '/');
+        $origin = rtrim((string) $request->header('Origin'), '/');
+
+        if ($allowedOrigin !== '' && $origin !== '' && ! hash_equals($allowedOrigin, $origin)) {
+            abort(403, 'This basket handoff did not come from the configured storefront.');
+        }
+    }
+}
