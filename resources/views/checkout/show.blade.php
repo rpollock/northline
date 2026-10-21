@@ -9,7 +9,7 @@
         <h1 class="font-display text-4xl font-bold text-ap-navy sm:text-5xl">Checkout</h1>
         <p class="mt-3 max-w-2xl text-ap-muted">
             @if (($paymentProvider ?? 'dev') === 'stripe')
-                Checkout takes you to a secure card payment. We ship with Royal Mail once Stripe confirms it.
+                Pay with Apple Pay, Google Pay or card. We ship with Royal Mail once Stripe confirms the payment.
             @else
                 Checkout reserves the order and emails you a payment link straight away. We ship with Royal Mail once it is paid.
             @endif
@@ -172,9 +172,9 @@
                     <span>Subtotal</span>
                     <span class="font-bold">£{{ number_format($subtotal, 2) }}</span>
                 </div>
-                <p class="mt-2 text-xs text-ap-muted">Shipping &amp; discount applied at checkout. @if (($paymentProvider ?? 'dev') === 'stripe') You’ll pay by card on the next page. @else We’ll email a payment link immediately. @endif</p>
+                <p class="mt-2 text-xs text-ap-muted">Shipping &amp; discount applied at checkout. @if (($paymentProvider ?? 'dev') === 'stripe') Apple Pay, Google Pay and cards are on the secure payment page. @else We’ll email a payment link immediately. @endif</p>
                 <p class="mt-2 text-xs text-ap-muted">All prices are in {{ config('business.currency') }} ({{ config('business.currency_symbol') }}). Payment is taken in full when you order.</p>
-                <button type="submit" class="ap-btn mt-6 w-full">Checkout</button>
+                <button type="submit" class="ap-btn mt-6 w-full">@if (($paymentProvider ?? 'dev') === 'stripe') Pay now @else Checkout @endif</button>
                 <p class="mt-3 text-center text-xs text-ap-muted">
                     By placing your order you agree to our
                     <a class="underline" href="{{ route('policies.show', 'terms') }}" target="_blank">terms and payment terms</a>,

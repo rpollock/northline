@@ -62,7 +62,7 @@
             @elseif ($provider === 'open_banking')
                 <p class="mt-4 text-xs text-ap-muted">You’ll approve the payment in your UK bank app. No card details.</p>
             @elseif ($provider === 'stripe')
-                <p class="mt-4 text-xs text-ap-muted">You’ll continue to a secure card payment page.</p>
+                <p class="mt-4 text-xs text-ap-muted">You’ll continue to Apple Pay, Google Pay or card payment.</p>
             @endif
         </div>
     </section>

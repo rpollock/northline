@@ -166,13 +166,17 @@ class CheckoutController extends Controller
 
         $order->load('items');
 
+        if ($this->stripe->isConfigured()) {
+            return $this->startPayment($order);
+        }
+
         try {
             $this->paymentLinks->send($order);
         } catch (\Throwable $e) {
             report($e);
         }
 
-        if ($this->mollie->isConfigured() || $this->stripe->isConfigured()) {
+        if ($this->mollie->isConfigured()) {
             return $this->startPayment($order);
         }
 
@@ -306,6 +310,23 @@ class CheckoutController extends Controller
 
     protected function startPayment(Order $order): RedirectResponse
     {
+        if ($this->stripe->isConfigured()) {
+            try {
+                $session = $this->stripe->createSession($order);
+
+                return redirect()->away($session->url);
+            } catch (\Throwable $e) {
+                report($e);
+
+                return redirect()
+                    ->route('checkout.pay', [
+                        'order' => $order->order_number,
+                        'token' => $order->payment_token,
+                    ])
+                    ->withErrors(['checkout' => 'Unable to start card payment: '.$e->getMessage()]);
+            }
+        }
+
         if ($this->mollie->isConfigured()) {
             try {
                 return redirect()->away($this->mollie->createPayment($order));
@@ -338,23 +359,6 @@ class CheckoutController extends Controller
             }
         }
 
-        if ($this->stripe->isConfigured()) {
-            try {
-                $session = $this->stripe->createSession($order);
-
-                return redirect()->away($session->url);
-            } catch (\Throwable $e) {
-                report($e);
-
-                return redirect()
-                    ->route('checkout.pay', [
-                        'order' => $order->order_number,
-                        'token' => $order->payment_token,
-                    ])
-                    ->withErrors(['checkout' => 'Unable to start card payment: '.$e->getMessage()]);
-            }
-        }
-
         if (! app()->environment(['local', 'testing'])) {
             return redirect()
                 ->route('checkout.pay', [
@@ -376,16 +380,16 @@ class CheckoutController extends Controller
 
     protected function paymentProvider(): string
     {
+        if ($this->stripe->isConfigured()) {
+            return 'stripe';
+        }
+
         if ($this->mollie->isConfigured()) {
             return 'mollie';
         }
 
         if ($this->fena->isConfigured()) {
             return 'open_banking';
-        }
-
-        if ($this->stripe->isConfigured()) {
-            return 'stripe';
         }
 
         return 'dev';
