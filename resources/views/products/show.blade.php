@@ -37,7 +37,8 @@
                 </p>
                 <h1 class="font-display mt-3 text-4xl font-bold text-ap-navy sm:text-5xl">{{ $product->familyTitle() }}</h1>
                 <p class="mt-4 text-2xl font-bold text-ap-navy" data-ap-pdp-price>{{ $product->formattedPrice() }}</p>
-                <p class="mt-6 text-base leading-relaxed text-ap-muted">{{ $product->summary }}</p>
+                <p class="mt-1 text-xs font-semibold tracking-wide text-ap-muted uppercase">{{ config('business.currency') }} · price includes VAT · delivery shown at checkout</p>
+                <p class="mt-6 text-base leading-relaxed text-ap-muted">{{ $product->seo_description ?: $product->summary }}</p>
 
                 @if (isset($strengths) && $strengths->count() > 1)
                     <div class="mt-8">
@@ -70,9 +71,10 @@
                 </form>
 
                 <div class="mt-10 rounded-[1.4rem] border border-ap-line bg-ap-surface p-5 text-sm leading-relaxed text-ap-muted">
-                    <p>Store closed, in a cool dry place, away from direct sunlight.</p>
-                    <p class="mt-3">All orders are shipped with <strong class="text-ap-navy">Royal Mail Special Delivery Guaranteed by 1pm</strong>. Order before <strong class="text-ap-navy">4pm</strong> (working days) for same-day dispatch.</p>
-                    <p class="mt-3">Food supplements are not medicines and are not a substitute for a varied diet.</p>
+                    @include('partials.supplement-notice')
+                    <p class="mt-3">Store closed, in a cool dry place, away from direct sunlight.</p>
+                    <p class="mt-3">Delivery is <strong class="text-ap-navy">Royal Mail Special Delivery Guaranteed by 1pm</strong>. Order before <strong class="text-ap-navy">4pm</strong> on a working day for same-day dispatch. See the <a class="underline" href="{{ route('policies.show', 'shipping') }}">shipping policy</a>.</p>
+                    <p class="mt-3">Ordering means you accept our <a class="underline" href="{{ route('policies.show', 'terms') }}">terms and conditions</a>, including payment in full in GBP, and our <a class="underline" href="{{ route('policies.show', 'returns') }}">returns policy</a>.</p>
                 </div>
             </div>
         </div>

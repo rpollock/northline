@@ -6,10 +6,12 @@ use App\Http\Controllers\BasketHandoffController;
 use App\Http\Controllers\AffiliateController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\FenaWebhookController;
 use App\Http\Controllers\MollieWebhookController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewsletterController;
+use App\Http\Controllers\PolicyController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ShippingDocumentController;
 use App\Http\Controllers\ShopifyWebhookController;
@@ -33,7 +35,11 @@ Route::get('/collections/{category:slug}', [StorefrontController::class, 'catego
 Route::get('/products/{product:slug}', [StorefrontController::class, 'show'])->name('products.show');
 Route::get('/news', [NewsController::class, 'index'])->name('news.index');
 Route::get('/news/{article:slug}', [NewsController::class, 'show'])->name('news.show');
-Route::get('/contact', [StorefrontController::class, 'contact'])->name('contact');
+Route::get('/contact', [ContactController::class, 'show'])->name('contact');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
+Route::get('/policies/{policy}', [PolicyController::class, 'show'])
+    ->whereIn('policy', array_keys(PolicyController::POLICIES))
+    ->name('policies.show');
 Route::post('/newsletter', [NewsletterController::class, 'store'])->name('newsletter.store');
 
 Route::middleware('guest')->group(function () {

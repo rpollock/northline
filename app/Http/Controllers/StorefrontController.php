@@ -122,9 +122,4 @@ class StorefrontController extends Controller
 
         return view('products.show', compact('product', 'related', 'strengths', 'variantOptions'));
     }
-
-    public function contact(): View
-    {
-        return view('contact');
-    }
 }

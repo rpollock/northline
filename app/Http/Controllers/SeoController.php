@@ -82,6 +82,10 @@ TXT;
             "- [Products]({$base}/products): Vitamin and mineral catalogue",
             "- [News]({$base}/news): Labelling guides and delivery notes",
             "- [Contact]({$base}/contact): Support and ordering questions",
+            "- [Shipping policy]({$base}/policies/shipping): UK delivery costs and times",
+            "- [Returns and refunds]({$base}/policies/returns): Cancellations and refunds",
+            "- [Privacy policy]({$base}/policies/privacy): How personal data is used",
+            "- [Terms and payment]({$base}/policies/terms): Currency and payment terms",
             "- [Affiliates]({$base}/affiliates): Affiliate programme overview",
             '',
             '## Collections',
@@ -151,6 +155,10 @@ TXT;
             ['loc' => route('contact'), 'changefreq' => 'monthly', 'priority' => '0.6'],
             ['loc' => route('affiliates.landing'), 'changefreq' => 'monthly', 'priority' => '0.5'],
         ];
+
+        foreach (array_keys(PolicyController::POLICIES) as $policy) {
+            $urls[] = ['loc' => route('policies.show', $policy), 'changefreq' => 'yearly', 'priority' => '0.3'];
+        }
 
         return $this->urlset($urls);
     }

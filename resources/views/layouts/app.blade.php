@@ -70,12 +70,25 @@
     </main>
 
     <footer class="mt-20 border-t border-ap-line bg-ap-navy text-ap-white">
-        <div class="ap-shell grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div class="ap-shell grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div>
                 <p class="font-display text-3xl font-bold text-ap-white">Northline</p>
                 <p class="mt-4 max-w-md text-sm leading-relaxed text-white/65">
                     Everyday vitamins and minerals with clear labels and tracked UK delivery.
                 </p>
+                <div class="mt-5 text-sm text-white/65 [&_a]:hover:text-white">
+                    @include('partials.business-details')
+                </div>
+            </div>
+            <div>
+                <p class="text-xs font-bold tracking-[0.14em] uppercase text-ap-teal">Policies</p>
+                <ul class="mt-4 space-y-2 text-sm text-white/75">
+                    @foreach (\App\Http\Controllers\PolicyController::POLICIES as $slug => $label)
+                        <li><a href="{{ route('policies.show', $slug) }}" class="hover:text-white">{{ $label }}</a></li>
+                    @endforeach
+                    <li><a href="{{ route('contact') }}" class="hover:text-white">Contact us</a></li>
+                </ul>
+                <p class="mt-4 text-xs text-white/45">All prices in {{ config('business.currency') }} ({{ config('business.currency_symbol') }}).</p>
             </div>
             <div>
                 <p class="text-xs font-bold tracking-[0.14em] uppercase text-ap-teal">Explore</p>

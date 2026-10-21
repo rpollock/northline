@@ -33,7 +33,10 @@
             @endforeach
         </div>
 
-        <p class="mb-6 text-sm text-ap-muted">Showing {{ $products->count() }} product(s)</p>
+        <p class="mb-3 text-sm text-ap-muted">Showing {{ $products->count() }} product(s). Every price is in {{ config('business.currency') }} and includes VAT. Delivery is added at checkout.</p>
+        <div class="mb-6 max-w-3xl text-sm leading-relaxed text-ap-muted">
+            @include('partials.supplement-notice')
+        </div>
 
         <div class="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3">
             @forelse ($products as $product)

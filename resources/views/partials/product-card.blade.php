@@ -25,6 +25,9 @@
 
     <div class="space-y-2 border-t border-ap-line p-3 sm:p-4">
         <h3 class="font-display text-base font-bold leading-tight text-ap-navy sm:text-lg">{{ $product->listingTitle() }}</h3>
-        <p class="text-sm text-ap-muted">{{ $product->listingPriceLabel() }}</p>
+        @if (filled($product->seo_description))
+            <p class="line-clamp-3 text-sm leading-relaxed text-ap-muted">{{ $product->seo_description }}</p>
+        @endif
+        <p class="text-sm font-semibold text-ap-navy">{{ $product->listingPriceLabel() }} <span class="font-normal text-ap-muted">incl. VAT</span></p>
     </div>
 </a>

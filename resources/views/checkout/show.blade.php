@@ -147,7 +147,7 @@
                             @if ($cart->items->contains(fn ($item) => $item->product && ! $item->product->is_listed))
                                 <span>I understand these products are supplied for laboratory research only, and are not for human or veterinary use.</span>
                             @else
-                                <span>I understand these are food supplements, not medicines, and not a substitute for a varied diet.</span>
+                                <span>I understand these are food supplements, not medicines, and not a substitute for a varied diet. I will not exceed the stated dose, and I will keep them away from children.</span>
                             @endif
                         </label>
                     </div>
@@ -169,7 +169,15 @@
                     <span class="font-bold">£{{ number_format($subtotal, 2) }}</span>
                 </div>
                 <p class="mt-2 text-xs text-ap-muted">Shipping &amp; discount applied at checkout. We’ll email a payment link immediately.</p>
+                <p class="mt-2 text-xs text-ap-muted">All prices are in {{ config('business.currency') }} ({{ config('business.currency_symbol') }}). Payment is taken in full when you order.</p>
                 <button type="submit" class="ap-btn mt-6 w-full">Checkout</button>
+                <p class="mt-3 text-center text-xs text-ap-muted">
+                    By placing your order you agree to our
+                    <a class="underline" href="{{ route('policies.show', 'terms') }}" target="_blank">terms and payment terms</a>,
+                    <a class="underline" href="{{ route('policies.show', 'shipping') }}" target="_blank">shipping</a> and
+                    <a class="underline" href="{{ route('policies.show', 'returns') }}" target="_blank">returns</a> policies, and
+                    <a class="underline" href="{{ route('policies.show', 'privacy') }}" target="_blank">privacy policy</a>.
+                </p>
                 <a href="{{ route('cart.show') }}" class="ap-btn-secondary mt-3 w-full">Back to basket</a>
             </aside>
         </form>
