@@ -41,6 +41,13 @@ return [
 
     'storefront' => [
         'origin' => env('STOREFRONT_ORIGIN', 'http://127.0.0.1:8000'),
+        'origins' => array_values(array_filter(array_map(
+            trim(...),
+            explode(',', (string) env(
+                'STOREFRONT_ORIGINS',
+                'https://evorapharma.co.uk,https://www.evorapharma.co.uk,https://evorapharma.on-forge.com'
+            ))
+        ))),
     ],
 
 ];

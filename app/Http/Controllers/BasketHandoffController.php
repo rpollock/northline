@@ -98,11 +98,44 @@ class BasketHandoffController extends Controller
 
     private function validateOrigin(Request $request): void
     {
-        $allowedOrigin = rtrim((string) config('services.storefront.origin'), '/');
-        $origin = rtrim((string) $request->header('Origin'), '/');
-
-        if ($allowedOrigin !== '' && $origin !== '' && ! hash_equals($allowedOrigin, $origin)) {
-            abort(403, 'This basket handoff did not come from the configured storefront.');
+        $origin = $this->normalizeOrigin((string) $request->header('Origin'));
+        if ($origin === '') {
+            return;
         }
+
+        foreach ($this->allowedOrigins() as $allowed) {
+            if (hash_equals($allowed, $origin)) {
+                return;
+            }
+        }
+
+        abort(403, 'This basket handoff did not come from the configured storefront.');
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function allowedOrigins(): array
+    {
+        $configured = preg_split('/[\s,]+/', (string) config('services.storefront.origin')) ?: [];
+        $origins = [];
+
+        foreach ([...$configured, ...config('services.storefront.origins', [])] as $value) {
+            $normalized = $this->normalizeOrigin((string) $value);
+            if ($normalized === '') {
+                continue;
+            }
+
+            $origins[] = $normalized;
+            $origins[] = str_replace('://127.0.0.1', '://localhost', $normalized);
+            $origins[] = str_replace('://localhost', '://127.0.0.1', $normalized);
+        }
+
+        return array_values(array_unique($origins));
+    }
+
+    private function normalizeOrigin(string $origin): string
+    {
+        return rtrim(trim($origin), '/');
     }
 }

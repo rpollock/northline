@@ -52,6 +52,20 @@ class BasketHandoffTest extends TestCase
         ])->assertSessionHasErrors('items');
     }
 
+    public function test_handoff_from_the_forge_storefront_is_accepted(): void
+    {
+        $this->seed();
+        $product = Product::query()->whereNotNull('external_variant_id')->firstOrFail();
+
+        $this->withHeader('Origin', 'https://evorapharma.on-forge.com')
+            ->post(route('checkout.handoff.store'), [
+                'items' => json_encode([
+                    ['external_variant_id' => $product->external_variant_id, 'quantity' => 1],
+                ]),
+            ])
+            ->assertRedirect();
+    }
+
     public function test_handoff_from_another_site_is_rejected(): void
     {
         $this->seed();
