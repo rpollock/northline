@@ -8,7 +8,11 @@
     <section class="ap-shell py-10 lg:py-16">
         <h1 class="font-display text-4xl font-bold text-ap-navy sm:text-5xl">Checkout</h1>
         <p class="mt-3 max-w-2xl text-ap-muted">
-            Checkout reserves the order and emails you a payment link straight away. We ship with Royal Mail once it is paid.
+            @if (($paymentProvider ?? 'dev') === 'stripe')
+                Checkout takes you to a secure card payment. We ship with Royal Mail once Stripe confirms it.
+            @else
+                Checkout reserves the order and emails you a payment link straight away. We ship with Royal Mail once it is paid.
+            @endif
         </p>
 
         @guest
@@ -168,7 +172,7 @@
                     <span>Subtotal</span>
                     <span class="font-bold">£{{ number_format($subtotal, 2) }}</span>
                 </div>
-                <p class="mt-2 text-xs text-ap-muted">Shipping &amp; discount applied at checkout. We’ll email a payment link immediately.</p>
+                <p class="mt-2 text-xs text-ap-muted">Shipping &amp; discount applied at checkout. @if (($paymentProvider ?? 'dev') === 'stripe') You’ll pay by card on the next page. @else We’ll email a payment link immediately. @endif</p>
                 <p class="mt-2 text-xs text-ap-muted">All prices are in {{ config('business.currency') }} ({{ config('business.currency_symbol') }}). Payment is taken in full when you order.</p>
                 <button type="submit" class="ap-btn mt-6 w-full">Checkout</button>
                 <p class="mt-3 text-center text-xs text-ap-muted">

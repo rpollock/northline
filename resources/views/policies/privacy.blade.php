@@ -26,7 +26,7 @@
     <h2>Who we share it with</h2>
     <p>We share personal information only with service providers who help us run the shop, and only as needed:</p>
     <ul>
-        <li>Mollie B.V. — payment processing</li>
+        <li>Stripe — card payment processing</li>
         <li>Royal Mail — delivery and tracking</li>
         <li>Our website hosting and email providers</li>
         <li>Google — website analytics, where you allow analytics cookies</li>

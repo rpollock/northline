@@ -82,9 +82,6 @@ class StripeCheckoutService
             'line_items' => $lineItems,
             'success_url' => route('checkout.success').'?session_id={CHECKOUT_SESSION_ID}',
             'cancel_url' => route('checkout.cancel', $order),
-            'shipping_address_collection' => [
-                'allowed_countries' => ['GB'],
-            ],
         ];
 
         if ((float) $order->discount_amount > 0) {

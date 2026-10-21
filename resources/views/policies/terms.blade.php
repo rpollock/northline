@@ -10,7 +10,7 @@
     <h2>Payment terms</h2>
     <ul>
         <li>Payment is due <strong>in full when you place your order</strong>. We do not offer credit or payment in instalments.</li>
-        <li>Payments are processed securely by our payment provider, Mollie. You choose from the payment methods shown at checkout, such as debit or credit card.</li>
+        <li>Payments are processed securely by Stripe. You pay by debit or credit card.</li>
         <li>Your card or bank account is charged once, for the order total shown at checkout.</li>
         <li>We do not dispatch an order until payment has been confirmed. If payment is not completed, the order is not processed and we may cancel it.</li>
         <li>We email you an order confirmation and a link to complete payment if it was not finished at checkout.</li>

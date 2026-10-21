@@ -45,6 +45,7 @@ class CheckoutController extends Controller
             'freeShippingThreshold' => $this->royalMail->freeShippingThreshold(),
             'qualifiesForFreeShipping' => $subtotal >= $this->royalMail->freeShippingThreshold(),
             'user' => $user,
+            'paymentProvider' => $this->paymentProvider(),
         ]);
     }
 
@@ -171,7 +172,7 @@ class CheckoutController extends Controller
             report($e);
         }
 
-        if ($this->mollie->isConfigured()) {
+        if ($this->mollie->isConfigured() || $this->stripe->isConfigured()) {
             return $this->startPayment($order);
         }
 

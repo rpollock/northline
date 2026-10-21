@@ -24,7 +24,7 @@ class BusinessInformationTest extends TestCase
 
         $this->get(route('policies.show', 'privacy'))
             ->assertOk()
-            ->assertSee('Mollie')
+            ->assertSee('Stripe')
             ->assertSee('ico.org.uk');
 
         $this->get(route('policies.show', 'terms'))
