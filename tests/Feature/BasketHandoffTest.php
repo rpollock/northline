@@ -30,7 +30,8 @@ class BasketHandoffTest extends TestCase
         $response->assertRedirect();
         $this->followRedirects($response)
             ->assertOk()
-            ->assertSee($product->name)
+            ->assertSee('Apex Kit R(20)')
+            ->assertDontSee($product->name)
             ->assertSee('£'.number_format((float) $product->price * 2, 2))
             ->assertDontSee('£0.01');
 

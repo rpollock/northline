@@ -27,7 +27,7 @@
                             @endif
                             <div class="flex-1">
                                 <a href="{{ route('products.show', $item->product) }}" class="font-display text-xl font-bold text-ap-navy hover:underline">
-                                    {{ $item->product?->name }}
+                                    {{ $item->product?->basketName() }}
                                 </a>
                                 <p class="mt-1 text-sm text-ap-muted">£{{ number_format((float) $item->unit_price, 2) }} each</p>
                             </div>

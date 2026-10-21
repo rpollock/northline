@@ -134,7 +134,7 @@ class CheckoutController extends Controller
                 OrderItem::query()->create([
                     'order_id' => $order->id,
                     'product_id' => $item->product_id,
-                    'product_name' => $item->product?->name ?? 'Product',
+                    'product_name' => $item->product?->basketName() ?? 'Product',
                     'product_slug' => $item->product?->slug,
                     'quantity' => $item->quantity,
                     'unit_price' => $item->unit_price,

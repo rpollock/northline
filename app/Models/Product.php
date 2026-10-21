@@ -61,6 +61,29 @@ class Product extends Model
         return '£'.number_format((float) $this->price, 2);
     }
 
+    public function basketName(): string
+    {
+        if ($this->is_listed) {
+            return $this->name;
+        }
+
+        $size = $this->kitSize();
+
+        return $size ? 'Apex Kit R('.$size.')' : $this->name;
+    }
+
+    public function kitSize(): ?int
+    {
+        return $this->strengthMilligrams() ?? match ($this->slug) {
+            'retaklik-research-kit' => 40,
+            'klikjaro-research-kit' => 60,
+            'retaklik-2-0-research-kit' => 45,
+            'wolverineklik-research-kit' => 40,
+            'klik-ghk-research-kit' => 100,
+            default => null,
+        };
+    }
+
     public function familySlug(): string
     {
         return (string) preg_replace('/-\d+mg$/', '', $this->slug);

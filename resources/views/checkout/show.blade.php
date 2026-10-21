@@ -159,7 +159,7 @@
                 <ul class="mt-4 space-y-3 text-sm">
                     @foreach ($cart->items as $item)
                         <li class="flex justify-between gap-3">
-                            <span>{{ $item->product?->name }} × {{ $item->quantity }}</span>
+                            <span>{{ $item->product?->basketName() }} × {{ $item->quantity }}</span>
                             <span class="font-semibold">£{{ number_format($item->quantity * (float) $item->unit_price, 2) }}</span>
                         </li>
                     @endforeach
