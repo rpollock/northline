@@ -59,6 +59,39 @@ class EvoraCouponCheckoutTest extends TestCase
             && $request['order_number'] === $order->order_number);
     }
 
+    public function test_checkout_quote_shows_the_discounted_total(): void
+    {
+        $this->seed();
+        config([
+            'services.catalogue.url' => 'https://catalogue.test',
+            'services.catalogue.coupon_token' => 'coupon-token',
+        ]);
+            Http::fake([
+            'https://catalogue.test/api/coupons/quote' => Http::response([
+                'status' => 'applied',
+                'discount' => 1,
+                'code' => 'SAVE10',
+                'message' => null,
+            ]),
+        ]);
+
+        $product = Product::query()->where('slug', 'vitamin-c')->firstOrFail();
+        $shippingKey = array_key_first(app(RoyalMailShippingService::class)->services());
+        $this->post(route('cart.store', $product), ['quantity' => 1]);
+
+        $subtotal = round((float) $product->price, 2);
+        $goods = max(0, round($subtotal - 1, 2));
+        $shipping = app(RoyalMailShippingService::class)->priceFor($shippingKey, $goods);
+
+        $this->postJson(route('checkout.discount'), [
+            'discount_code' => 'SAVE10',
+            'shipping_method' => $shippingKey,
+        ])->assertOk()
+            ->assertJsonPath('applied', true)
+            ->assertJsonPath('discount', 1)
+            ->assertJsonPath('total', round($goods + $shipping, 2));
+    }
+
     public function test_checkout_rejects_an_evora_coupon_that_does_not_apply(): void
     {
         Mail::fake();

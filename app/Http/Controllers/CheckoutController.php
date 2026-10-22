@@ -10,6 +10,7 @@ use App\Services\MolliePaymentService;
 use App\Services\PaymentLinkService;
 use App\Services\RoyalMail\RoyalMailShippingService;
 use App\Services\StripeCheckoutService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -37,15 +38,65 @@ class CheckoutController extends Controller
 
         $subtotal = $this->carts->subtotal($cart);
         $user = Auth::user();
+        $shippingMethod = (string) old('shipping_method', 'special_delivery');
 
         return view('checkout.show', [
             'cart' => $cart,
             'subtotal' => $subtotal,
             'shippingServices' => $this->royalMail->services(),
+            'shippingAmount' => $this->royalMail->priceFor($shippingMethod, $subtotal),
             'freeShippingThreshold' => $this->royalMail->freeShippingThreshold(),
             'qualifiesForFreeShipping' => $subtotal >= $this->royalMail->freeShippingThreshold(),
             'user' => $user,
             'paymentProvider' => $this->paymentProvider(),
+        ]);
+    }
+
+    public function quoteDiscount(Request $request): JsonResponse
+    {
+        $cart = $this->carts->current();
+
+        if ($cart->items->isEmpty()) {
+            return response()->json(['message' => 'Your basket is empty.'], 422);
+        }
+
+        $data = $request->validate([
+            'discount_code' => ['nullable', 'string', 'max:40'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'shipping_method' => ['nullable', 'string'],
+        ]);
+
+        $resolved = $this->carts->resolveDiscount(
+            $cart,
+            $data['email'] ?? null,
+            $data['discount_code'] ?? null
+        );
+        $subtotal = $this->carts->subtotal($cart);
+        $discount = $resolved['message'] ? 0.0 : (float) $resolved['amount'];
+        $goods = max(0, round($subtotal - $discount, 2));
+        $shipping = [];
+
+        foreach (array_keys($this->royalMail->services()) as $key) {
+            $shipping[$key] = $this->royalMail->priceFor($key, $goods);
+        }
+
+        $method = $data['shipping_method'] ?? 'special_delivery';
+        if (! array_key_exists($method, $shipping)) {
+            $method = (string) array_key_first($shipping);
+        }
+
+        $shippingAmount = $shipping[$method] ?? 0.0;
+
+        return response()->json([
+            'subtotal' => $subtotal,
+            'discount' => $discount,
+            'code' => $resolved['code'],
+            'message' => $resolved['message'],
+            'applied' => $discount > 0,
+            'shipping' => $shipping,
+            'shipping_amount' => $shippingAmount,
+            'total' => round($goods + $shippingAmount, 2),
+            'free_shipping' => $goods >= $this->royalMail->freeShippingThreshold(),
         ]);
     }
 

@@ -115,6 +115,7 @@
                                     name="shipping_method"
                                     value="{{ $key }}"
                                     class="mt-1"
+                                    data-shipping-method
                                     @checked(old('shipping_method', 'special_delivery') === $key)
                                     required
                                 >
@@ -122,7 +123,7 @@
                                     <span class="block font-bold text-ap-navy">{{ $service['label'] }}</span>
                                     <span class="block text-sm text-ap-muted">{{ $service['eta'] }}</span>
                                 </span>
-                                <span class="font-bold text-ap-navy">
+                                <span class="font-bold text-ap-navy" data-shipping-price="{{ $key }}">
                                     @if ($displayPrice <= 0)
                                         Free
                                     @else
@@ -139,8 +140,11 @@
                     <div class="mt-5 grid gap-4">
                         <div>
                             <label class="text-xs font-bold tracking-wide uppercase text-ap-muted" for="discount_code">Discount code</label>
-                            <input id="discount_code" name="discount_code" value="{{ old('discount_code') }}" placeholder="FIRST10" class="mt-1 w-full rounded-md border border-ap-line px-3 py-2.5">
-                            <p class="mt-1 text-xs text-ap-muted">Use FIRST10 if you signed up via the email popup.</p>
+                            <div class="mt-1 flex gap-2">
+                                <input id="discount_code" name="discount_code" value="{{ old('discount_code') }}" placeholder="FIRST10" autocomplete="off" class="w-full rounded-md border border-ap-line px-3 py-2.5">
+                                <button type="button" id="discount-apply" class="ap-btn-secondary shrink-0">Apply</button>
+                            </div>
+                            <p id="discount-message" class="mt-1 text-xs text-ap-muted" @if (! $errors->has('discount_code')) hidden @endif>{{ $errors->first('discount_code') }}</p>
                         </div>
                         <div>
                             <label class="text-xs font-bold tracking-wide uppercase text-ap-muted" for="notes">Order notes</label>
@@ -168,11 +172,25 @@
                         </li>
                     @endforeach
                 </ul>
-                <div class="mt-4 flex justify-between border-t border-ap-line pt-4 text-sm">
-                    <span>Subtotal</span>
-                    <span class="font-bold">£{{ number_format($subtotal, 2) }}</span>
+                <div id="checkout-totals" class="mt-4 space-y-2 border-t border-ap-line pt-4 text-sm" data-quote-url="{{ route('checkout.discount') }}">
+                    <div class="flex justify-between">
+                        <span>Subtotal</span>
+                        <span class="font-bold" data-money="subtotal">£{{ number_format($subtotal, 2) }}</span>
+                    </div>
+                    <div class="flex justify-between" data-discount-row hidden>
+                        <span>Discount</span>
+                        <span class="font-bold" data-money="discount">−£0.00</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Shipping</span>
+                        <span class="font-bold" data-money="shipping">@if ($shippingAmount <= 0) Free @else £{{ number_format($shippingAmount, 2) }} @endif</span>
+                    </div>
+                    <div class="flex justify-between pt-2 text-base">
+                        <span class="font-bold">Total</span>
+                        <span class="font-bold" data-money="total">£{{ number_format($subtotal + $shippingAmount, 2) }}</span>
+                    </div>
                 </div>
-                <p class="mt-2 text-xs text-ap-muted">Shipping &amp; discount applied at checkout. @if (($paymentProvider ?? 'dev') === 'stripe') Apple Pay, Google Pay and cards are on the secure payment page. @else We’ll email a payment link immediately. @endif</p>
+                <p class="mt-2 text-xs text-ap-muted">@if (($paymentProvider ?? 'dev') === 'stripe') Apple Pay, Google Pay and cards are on the secure payment page. @else We’ll email a payment link immediately. @endif</p>
                 <p class="mt-2 text-xs text-ap-muted">All prices are in {{ config('business.currency') }} ({{ config('business.currency_symbol') }}). Payment is taken in full when you order.</p>
                 <button type="submit" class="ap-btn mt-6 w-full">@if (($paymentProvider ?? 'dev') === 'stripe') Pay now @else Checkout @endif</button>
                 <p class="mt-3 text-center text-xs text-ap-muted">
@@ -186,4 +204,101 @@
             </aside>
         </form>
     </section>
+    <script>
+        (() => {
+            const totals = document.getElementById('checkout-totals');
+            const codeInput = document.getElementById('discount_code');
+            const apply = document.getElementById('discount-apply');
+            const message = document.getElementById('discount-message');
+            const token = document.querySelector('input[name="_token"]')?.value;
+            if (!totals || !codeInput || !apply || !token) return;
+
+            const money = (value) => '£' + Number(value).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const selectedMethod = () => document.querySelector('[data-shipping-method]:checked')?.value || 'special_delivery';
+
+            const paint = (quote) => {
+                totals.querySelector('[data-money="subtotal"]').textContent = money(quote.subtotal);
+                const discountRow = totals.querySelector('[data-discount-row]');
+                discountRow.hidden = !quote.applied;
+                totals.querySelector('[data-money="discount"]').textContent = '−' + money(quote.discount);
+                const shippingAmount = quote.shipping?.[selectedMethod()] ?? quote.shipping_amount;
+                totals.querySelector('[data-money="shipping"]').textContent = shippingAmount <= 0 ? 'Free' : money(shippingAmount);
+                const goods = Math.max(0, Number(quote.subtotal) - Number(quote.discount || 0));
+                totals.querySelector('[data-money="total"]').textContent = money(goods + Number(shippingAmount || 0));
+                Object.entries(quote.shipping || {}).forEach(([key, price]) => {
+                    const label = document.querySelector(`[data-shipping-price="${key}"]`);
+                    if (label) label.textContent = price <= 0 ? 'Free' : money(price);
+                });
+                if (quote.message) {
+                    message.hidden = false;
+                    message.textContent = quote.message;
+                    message.className = 'mt-1 text-xs text-red-700';
+                } else if (quote.applied) {
+                    message.hidden = false;
+                    message.textContent = quote.code + ' applied.';
+                    message.className = 'mt-1 text-xs text-ap-navy';
+                } else if (codeInput.value.trim() !== '') {
+                    message.hidden = false;
+                    message.textContent = 'That code does not change this order.';
+                    message.className = 'mt-1 text-xs text-ap-muted';
+                } else {
+                    message.hidden = true;
+                    message.textContent = '';
+                }
+            };
+
+            let quoted = null;
+            const refresh = async () => {
+                apply.disabled = true;
+                try {
+                    const response = await fetch(totals.dataset.quoteUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': token,
+                        },
+                        body: JSON.stringify({
+                            discount_code: codeInput.value,
+                            email: document.getElementById('email')?.value || '',
+                            shipping_method: selectedMethod(),
+                        }),
+                    });
+                    const body = await response.json();
+                    if (!response.ok) {
+                        message.hidden = false;
+                        message.textContent = body.message || 'That discount code could not be checked.';
+                        message.className = 'mt-1 text-xs text-red-700';
+                        return;
+                    }
+                    quoted = body;
+                    paint(body);
+                } catch (error) {
+                    message.hidden = false;
+                    message.textContent = 'That discount code could not be checked.';
+                    message.className = 'mt-1 text-xs text-red-700';
+                } finally {
+                    apply.disabled = false;
+                }
+            };
+
+            apply.addEventListener('click', refresh);
+            codeInput.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    refresh();
+                }
+            });
+            codeInput.addEventListener('change', refresh);
+            document.getElementById('email')?.addEventListener('change', () => {
+                if (codeInput.value.trim() !== '') refresh();
+            });
+            document.querySelectorAll('[data-shipping-method]').forEach((input) => {
+                input.addEventListener('change', () => {
+                    if (quoted) paint(quoted);
+                });
+            });
+            if (codeInput.value.trim() !== '') refresh();
+        })();
+    </script>
 @endsection

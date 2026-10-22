@@ -16,7 +16,6 @@
 
         @if ($cart->items->isEmpty())
             <p class="mt-8 text-ap-muted">Your basket is empty.</p>
-            <a href="{{ route('products.index') }}" class="ap-btn mt-6">Browse catalogue</a>
         @else
             <div class="mt-10 grid gap-10 lg:grid-cols-[1.4fr_0.8fr]">
                 <div class="space-y-4">
