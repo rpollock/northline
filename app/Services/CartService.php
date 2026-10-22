@@ -225,6 +225,61 @@ class CartService
         return round((float) $cart->items->sum(fn (CartItem $item) => $item->quantity * (float) $item->unit_price), 2);
     }
 
+    /**
+     * @return array{amount: float, coupon: bool, message: ?string, code: string}
+     */
+    public function resolveDiscount(Cart $cart, ?string $email, ?string $code): array
+    {
+        $normalized = strtoupper(trim((string) $code));
+        $empty = ['amount' => 0.0, 'coupon' => false, 'message' => null, 'code' => $normalized];
+
+        if ($normalized === '') {
+            return $empty;
+        }
+
+        try {
+            $quote = app(EvoraCouponClient::class)->quote($normalized, $this->subtotal($cart));
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return [
+                'amount' => 0.0,
+                'coupon' => false,
+                'message' => 'Discount codes cannot be checked right now. Please try again.',
+                'code' => $normalized,
+            ];
+        }
+
+        if ($quote['status'] === 'applied') {
+            return [
+                'amount' => $quote['discount'],
+                'coupon' => true,
+                'message' => null,
+                'code' => $quote['code'],
+            ];
+        }
+
+        if ($quote['status'] === 'rejected') {
+            return [
+                'amount' => 0.0,
+                'coupon' => false,
+                'message' => $quote['message'] ?: 'That discount code is not valid.',
+                'code' => $normalized,
+            ];
+        }
+
+        $firstOrder = $this->discountForEmail($cart, $email, $normalized);
+        if ($firstOrder > 0) {
+            return ['amount' => $firstOrder, 'coupon' => false, 'message' => null, 'code' => 'FIRST10'];
+        }
+
+        if (app(EvoraCouponClient::class)->configured() && ! app(AffiliateService::class)->findApproved($normalized)) {
+            $empty['message'] = 'That discount code is not valid.';
+        }
+
+        return $empty;
+    }
+
     public function discountForEmail(Cart $cart, ?string $email, ?string $code): float
     {
         if (blank($email) || blank($code)) {

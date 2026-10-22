@@ -74,16 +74,22 @@ class CheckoutController extends Controller
 
         $service = $this->royalMail->service($validated['shipping_method']);
         $subtotal = $this->carts->subtotal($cart);
-        $discount = $this->carts->discountForEmail(
+        $resolved = $this->carts->resolveDiscount(
             $cart,
             $validated['email'],
             $validated['discount_code'] ?? null
         );
+        if ($resolved['message']) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'discount_code' => $resolved['message'],
+            ]);
+        }
+        $discount = $resolved['amount'];
         $affiliateCode = app(\App\Services\AffiliateService::class)
             ->codeFromRequest($validated['discount_code'] ?? null);
         $storedCode = null;
-        if (filled($validated['discount_code'] ?? null) && $discount > 0) {
-            $storedCode = strtoupper($validated['discount_code']);
+        if ($discount > 0) {
+            $storedCode = $resolved['code'];
         } elseif ($affiliateCode) {
             $storedCode = $affiliateCode;
         }
@@ -163,6 +169,10 @@ class CheckoutController extends Controller
 
             return $order;
         });
+
+        if ($resolved['coupon']) {
+            app(\App\Services\EvoraCouponClient::class)->redeem($resolved['code'], $order->order_number);
+        }
 
         $order->load('items');
 

@@ -50,4 +50,9 @@ return [
         ))),
     ],
 
+    'catalogue' => [
+        'url' => env('CATALOGUE_URL', 'http://127.0.0.1:8000'),
+        'coupon_token' => env('COUPON_API_TOKEN'),
+    ],
+
 ];
