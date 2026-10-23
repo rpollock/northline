@@ -78,4 +78,34 @@ class OrderCatalogueSyncTest extends TestCase
             && $request['order_number'] === $order->order_number
             && $request['status'] === 'paid');
     }
+
+    public function test_orders_copy_without_a_shared_token(): void
+    {
+        config([
+            'services.catalogue.url' => '',
+            'services.catalogue.coupon_token' => '',
+        ]);
+        Http::fake([
+            'https://catalogue.test/api/orders' => Http::response(['ok' => true]),
+        ]);
+
+        $order = Order::query()->create([
+            'order_number' => 'AP-NOTOKEN1',
+            'email' => 'buyer@example.com',
+            'customer_name' => 'No Token',
+            'status' => 'paid',
+            'subtotal' => 20,
+            'discount_amount' => 0,
+            'shipping_amount' => 0,
+            'total' => 20,
+        ]);
+
+        config(['services.catalogue.url' => 'https://catalogue.test']);
+
+        $this->assertTrue(app(\App\Services\EvoraOrderClient::class)->push($order));
+
+        Http::assertSent(fn ($request) => $request->url() === 'https://catalogue.test/api/orders'
+            && ! $request->hasHeader('Authorization')
+            && $request['order_number'] === 'AP-NOTOKEN1');
+    }
 }

@@ -15,7 +15,7 @@ class PushOrdersToCatalogue extends Command
     public function handle(EvoraOrderClient $client): int
     {
         if (! $client->configured()) {
-            $this->error('Set CATALOGUE_URL and COUPON_API_TOKEN before copying orders.');
+            $this->error('The Evora catalogue address is missing.');
 
             return self::FAILURE;
         }

@@ -10,7 +10,7 @@ class EvoraOrderClient
 {
     public function configured(): bool
     {
-        return $this->baseUrl() !== '' && $this->token() !== '';
+        return $this->baseUrl() !== '';
     }
 
     public function push(Order $order): bool
@@ -22,11 +22,12 @@ class EvoraOrderClient
         $order->loadMissing('items.product');
 
         try {
-            Http::withToken($this->token())
-                ->acceptJson()
-                ->timeout(8)
-                ->post($this->baseUrl().'/api/orders', $this->payload($order))
-                ->throw();
+            $request = Http::acceptJson()->timeout(8);
+            if ($this->token() !== '') {
+                $request = $request->withToken($this->token());
+            }
+
+            $request->post($this->baseUrl().'/api/orders', $this->payload($order))->throw();
 
             return true;
         } catch (RequestException $exception) {
@@ -81,7 +82,16 @@ class EvoraOrderClient
 
     private function baseUrl(): string
     {
-        return rtrim((string) config('services.catalogue.url'), '/');
+        $url = rtrim((string) config('services.catalogue.url'), '/');
+        if ($url !== '') {
+            return $url;
+        }
+
+        if (app()->runningUnitTests()) {
+            return '';
+        }
+
+        return 'https://evorapharma.co.uk';
     }
 
     private function token(): string

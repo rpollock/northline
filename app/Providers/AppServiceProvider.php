@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Services\CartService;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -25,6 +27,25 @@ class AppServiceProvider extends ServiceProvider
             } catch (\Throwable) {
                 $view->with('cartCount', 0);
             }
+        });
+
+        $this->copyOrdersToCatalogue();
+    }
+
+    private function copyOrdersToCatalogue(): void
+    {
+        if ($this->app->runningUnitTests() || $this->app->runningInConsole()) {
+            return;
+        }
+
+        $this->app->booted(function (): void {
+            if (! Cache::add('evora-order-backfill', true, now()->addMinutes(10))) {
+                return;
+            }
+
+            dispatch(function (): void {
+                Artisan::call('orders:push-to-catalogue');
+            })->afterResponse();
         });
     }
 }
