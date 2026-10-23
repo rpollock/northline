@@ -117,6 +117,8 @@ class RoyalMailShippingService
         $path = 'shipping-labels/'.$order->order_number.'-'.$tracking.'.pdf';
         Storage::disk('local')->put($path, $pdf->output());
 
+        $firstLabel = blank($order->royal_mail_tracking_number);
+
         $order->update([
             'royal_mail_shipment_id' => $shipmentId,
             'royal_mail_tracking_number' => $tracking,
@@ -125,6 +127,14 @@ class RoyalMailShippingService
             'status' => in_array($order->status, ['paid', 'processing'], true) ? 'shipped' : $order->status,
             'shipped_at' => now(),
         ]);
+
+        $order = $order->fresh(['items']);
+
+        if ($firstLabel) {
+            app(\App\Services\OrderMailer::class)->dispatched($order);
+        }
+
+        app(\App\Services\EvoraOrderClient::class)->push($order);
 
         return [
             'tracking_number' => $tracking,
@@ -226,6 +236,8 @@ class RoyalMailShippingService
         $path = 'shipping-labels/'.$order->order_number.'-'.$tracking.'.pdf';
         Storage::disk('local')->put($path, $labelResponse->body());
 
+        $firstLabel = blank($order->royal_mail_tracking_number);
+
         $order->update([
             'royal_mail_shipment_id' => $shipmentId,
             'royal_mail_tracking_number' => $tracking,
@@ -234,6 +246,14 @@ class RoyalMailShippingService
             'status' => 'shipped',
             'shipped_at' => now(),
         ]);
+
+        $order = $order->fresh(['items']);
+
+        if ($firstLabel) {
+            app(\App\Services\OrderMailer::class)->dispatched($order);
+        }
+
+        app(\App\Services\EvoraOrderClient::class)->push($order);
 
         return [
             'tracking_number' => $tracking,

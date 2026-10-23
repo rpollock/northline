@@ -143,6 +143,9 @@ class Order extends Model
             ]);
         }
 
+        app(\App\Services\OrderMailer::class)->paid($order);
+        app(\App\Services\EvoraOrderClient::class)->push($order);
+
         return $order;
     }
 }

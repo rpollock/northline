@@ -226,6 +226,7 @@ class CheckoutController extends Controller
         }
 
         $order->load('items');
+        app(\App\Services\EvoraOrderClient::class)->push($order);
 
         if ($this->stripe->isConfigured()) {
             return $this->startPayment($order);

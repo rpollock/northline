@@ -36,7 +36,7 @@
                 <h1 class="font-display mt-3 text-4xl font-bold text-ap-navy sm:text-5xl">Thank you</h1>
                 <p class="mt-4 text-ap-muted">
                     Order <strong class="text-ap-navy">{{ $order->order_number }}</strong> is confirmed.
-                    We’ll despatch via {{ $order->shipping_method_label ?: 'Royal Mail' }}.
+                    We’ll despatch via {{ $order->shipping_method_label ?: 'Royal Mail' }}. A confirmation is on its way to {{ $order->email }}.
                 </p>
             @elseif ($order->payment_method === 'open_banking')
                 <p class="text-xs font-bold tracking-[0.14em] uppercase text-ap-teal">Confirming payment</p>

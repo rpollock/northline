@@ -39,6 +39,8 @@
         <env name="FENA_INTEGRATION_SECRET" value=""/>
         <env name="FENA_BANK_ACCOUNT_ID" value=""/>
         <env name="STOREFRONT_ORIGIN" value="http://127.0.0.1:8000"/>
+        <env name="CATALOGUE_URL" value="" force="true"/>
+        <env name="COUPON_API_TOKEN" value="" force="true"/>
         <env name="MOLLIE_API_KEY" value=""/>
     </php>
 </phpunit>

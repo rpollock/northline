@@ -136,6 +136,9 @@ class StripeCheckoutService
             ]);
         }
 
+        app(OrderMailer::class)->paid($order);
+        app(EvoraOrderClient::class)->push($order);
+
         return $order;
     }
 

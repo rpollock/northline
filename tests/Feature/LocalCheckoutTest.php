@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Mail\OrderAlertMail;
+use App\Mail\OrderConfirmedMail;
 use App\Mail\PaymentLinkMail;
 use App\Models\Order;
 use App\Models\Product;
@@ -112,5 +114,18 @@ class LocalCheckoutTest extends TestCase
         $this->assertSame('paid', $order->status);
         $this->assertSame('dev', $order->payment_method);
         $this->assertNotNull($order->paid_at);
+
+        Mail::assertSent(OrderConfirmedMail::class, function (OrderConfirmedMail $mail) use ($order) {
+            return $mail->hasTo('checkout.test@example.com')
+                && $mail->order->order_number === $order->order_number;
+        });
+        Mail::assertSent(OrderAlertMail::class, fn (OrderAlertMail $mail) => $mail->hasTo(config('alerts.email')));
+
+        $order->markPaid();
+        Mail::assertSent(OrderConfirmedMail::class, 1);
+
+        $this->get(route('checkout.success', ['order_number' => $order->order_number]))
+            ->assertOk()
+            ->assertSee('A confirmation is on its way to checkout.test@example.com');
     }
 }
