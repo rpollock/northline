@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', ($order->isPaid() ? 'Order confirmed' : 'Order received').' | Northline')
+@section('title', ($order->isPaid() ? 'Order confirmed' : 'Order received').' | Evora')
 @section('meta_robots', 'noindex,nofollow')
 
 @push('analytics')
@@ -80,12 +80,13 @@
                     <div class="flex justify-between font-bold text-ap-navy"><span>Total</span><span>£{{ number_format((float) $order->total, 2) }}</span></div>
                 </div>
             </div>
+            @php($storefront = rtrim((string) config('services.catalogue.url'), '/'))
             @if (! $order->isPaid() && ! empty($paymentUrl))
                 <a href="{{ $paymentUrl }}" class="ap-btn mt-8">Pay £{{ number_format((float) $order->total, 2) }} now</a>
                 <p class="mt-3 text-xs text-ap-muted">The same link is in the email we just sent.</p>
-                <a href="{{ route('products.index') }}" class="ap-btn-secondary mt-4">Continue shopping</a>
+                <a href="{{ $storefront }}/products" class="ap-btn-secondary mt-4">Continue shopping</a>
             @else
-                <a href="{{ route('products.index') }}" class="ap-btn mt-8">Continue shopping</a>
+                <a href="{{ $storefront }}/products" class="ap-btn mt-8">Continue shopping</a>
             @endif
         </div>
     </section>

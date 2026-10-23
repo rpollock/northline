@@ -10,7 +10,10 @@
 </head>
 <body class="min-h-screen flex flex-col">
     @include('partials.google-tags-body')
-    @unless (request()->routeIs('checkout.show', 'cart.show'))
+    @if (request()->routeIs('checkout.success'))
+        @include('partials.evora-storefront-header')
+    @endif
+    @unless (request()->routeIs('checkout.show', 'cart.show', 'checkout.success'))
     <div class="bg-ap-navy text-ap-white">
         <p class="ap-shell py-2 text-center text-[0.7rem] font-semibold tracking-[0.12em] uppercase">
             Secure ordering · Royal Mail Special Delivery by 1pm · Order before 4pm
@@ -69,7 +72,10 @@
         @yield('content')
     </main>
 
-    @unless (request()->routeIs('cart.show'))
+    @if (request()->routeIs('checkout.success'))
+        @include('partials.evora-storefront-footer')
+    @endif
+    @unless (request()->routeIs('cart.show', 'checkout.success'))
     <footer class="mt-20 border-t border-ap-line bg-ap-navy text-ap-white">
         <div class="ap-shell grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div>
@@ -123,6 +129,8 @@
     </footer>
     @endunless
 
-    @include('partials.email-popup')
+    @unless (request()->routeIs('checkout.success'))
+        @include('partials.email-popup')
+    @endunless
 </body>
 </html>

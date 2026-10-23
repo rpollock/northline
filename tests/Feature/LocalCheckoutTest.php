@@ -69,6 +69,9 @@ class LocalCheckoutTest extends TestCase
             ->assertSee('Check your email')
             ->assertSee('checkout.test@example.com')
             ->assertSee('Pay £')
+            ->assertSee('Evora')
+            ->assertSee(rtrim((string) config('services.catalogue.url'), '/').'/products')
+            ->assertDontSee('Daily vitamins')
             ->assertDontSee('04-00-75')
             ->assertDontSee('94753016');
     }
