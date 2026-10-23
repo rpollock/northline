@@ -21,7 +21,7 @@
 <body>
     <div class="row">
         <div class="col">
-            <h1>Northline</h1>
+            <h1>Evora</h1>
             <div class="muted">Packing slip / order slip</div>
             <div style="margin-top:10px;" class="badge">{{ strtoupper($order->status) }}</div>
         </div>

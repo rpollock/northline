@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Checkout | Northline')
+@section('title', 'Checkout | Evora')
 @section('meta_robots', 'noindex,nofollow')
 @section('canonical', route('checkout.show'))
 

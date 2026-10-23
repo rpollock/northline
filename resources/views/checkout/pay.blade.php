@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pay '.$order->order_number.' | Northline')
+@section('title', 'Pay '.$order->order_number.' | Evora')
 @section('meta_robots', 'noindex,nofollow')
 
 @section('content')

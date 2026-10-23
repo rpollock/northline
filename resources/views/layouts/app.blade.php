@@ -10,10 +10,10 @@
 </head>
 <body class="min-h-screen flex flex-col">
     @include('partials.google-tags-body')
-    @if (request()->routeIs('checkout.success'))
+    @if (request()->routeIs('checkout.success', 'checkout.show', 'checkout.pay'))
         @include('partials.evora-storefront-header')
     @endif
-    @unless (request()->routeIs('checkout.show', 'cart.show', 'checkout.success'))
+    @unless (request()->routeIs('checkout.show', 'cart.show', 'checkout.success', 'checkout.pay'))
     <div class="bg-ap-navy text-ap-white">
         <p class="ap-shell py-2 text-center text-[0.7rem] font-semibold tracking-[0.12em] uppercase">
             Secure ordering · Royal Mail Special Delivery by 1pm · Order before 4pm
@@ -24,9 +24,9 @@
         <input type="checkbox" id="ap-nav-toggle" class="ap-header__toggle" data-ap-nav-toggle>
         <label for="ap-nav-toggle" class="ap-header__scrim" aria-hidden="true"></label>
         <div class="ap-shell ap-header__bar">
-            <a href="{{ route('home') }}" class="ap-header__logo">
+            <a href="{{ rtrim((string) config('services.catalogue.url'), '/') ?: route('home') }}" class="ap-header__logo">
                 <span class="ap-header__mark" aria-hidden="true"></span>
-                Northline
+                Evora
             </a>
 
             <nav id="site-nav" class="ap-header__nav" data-ap-nav aria-label="Primary">
@@ -72,14 +72,14 @@
         @yield('content')
     </main>
 
-    @if (request()->routeIs('checkout.success'))
+    @if (request()->routeIs('checkout.success', 'checkout.show', 'checkout.pay'))
         @include('partials.evora-storefront-footer')
     @endif
-    @unless (request()->routeIs('cart.show', 'checkout.success'))
+    @unless (request()->routeIs('cart.show', 'checkout.success', 'checkout.show', 'checkout.pay'))
     <footer class="mt-20 border-t border-ap-line bg-ap-navy text-ap-white">
         <div class="ap-shell grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div>
-                <p class="font-display text-3xl font-bold text-ap-white">Northline</p>
+                <p class="font-display text-3xl font-bold text-ap-white">Evora</p>
                 <p class="mt-4 max-w-md text-sm leading-relaxed text-white/65">
                     Everyday vitamins and minerals with clear labels and tracked UK delivery.
                 </p>
@@ -129,7 +129,7 @@
     </footer>
     @endunless
 
-    @unless (request()->routeIs('checkout.success'))
+    @unless (request()->routeIs('checkout.success', 'checkout.show', 'checkout.pay', 'cart.show'))
         @include('partials.email-popup')
     @endunless
 </body>

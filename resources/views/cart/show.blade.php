@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Basket | Northline')
+@section('title', 'Basket | Evora')
 @section('meta_robots', 'noindex,nofollow')
 @section('canonical', route('cart.show'))
 
