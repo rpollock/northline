@@ -30,6 +30,26 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->copyOrdersToCatalogue();
+        $this->deliverMailInProduction();
+    }
+
+    private function deliverMailInProduction(): void
+    {
+        if (! $this->app->environment('production')) {
+            return;
+        }
+
+        if (config('mail.default') === 'log') {
+            config(['mail.default' => 'sendmail']);
+        }
+
+        $from = (string) config('mail.from.address');
+        if ($from === '' || str_contains($from, 'example.com')) {
+            config([
+                'mail.from.address' => config('business.email'),
+                'mail.from.name' => 'Evora Pharma',
+            ]);
+        }
     }
 
     private function copyOrdersToCatalogue(): void
