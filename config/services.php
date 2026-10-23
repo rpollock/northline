@@ -51,7 +51,7 @@ return [
     ],
 
     'catalogue' => [
-        'url' => env('CATALOGUE_URL', 'http://127.0.0.1:8000'),
+        'url' => env('CATALOGUE_URL', 'https://evorapharma.co.uk'),
         'coupon_token' => env('COUPON_API_TOKEN'),
     ],
 

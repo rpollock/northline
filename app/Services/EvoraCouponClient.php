@@ -9,7 +9,7 @@ class EvoraCouponClient
 {
     public function configured(): bool
     {
-        return $this->baseUrl() !== '' && $this->token() !== '';
+        return $this->baseUrl() !== '';
     }
 
     /**
@@ -21,9 +21,12 @@ class EvoraCouponClient
             return ['status' => 'unknown', 'discount' => 0, 'code' => strtoupper(trim($code)), 'message' => null];
         }
 
-        $response = Http::withToken($this->token())
-            ->acceptJson()
-            ->timeout(5)
+        $request = Http::acceptJson()->timeout(5);
+        if ($this->token() !== '') {
+            $request = $request->withToken($this->token());
+        }
+
+        $response = $request
             ->post($this->baseUrl().'/api/coupons/quote', [
                 'code' => $code,
                 'subtotal' => $subtotal,
@@ -42,7 +45,7 @@ class EvoraCouponClient
 
     public function redeem(string $code, string $orderNumber): void
     {
-        if (! $this->configured()) {
+        if ($this->baseUrl() === '' || $this->token() === '') {
             return;
         }
 
