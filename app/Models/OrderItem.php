@@ -34,4 +34,24 @@ class OrderItem extends Model
     {
         return $this->belongsTo(Product::class);
     }
+
+    public function getProductNameAttribute(?string $value): string
+    {
+        $value = (string) $value;
+        $slug = (string) ($this->attributes['product_slug'] ?? '');
+        if ($slug === '') {
+            return $value;
+        }
+
+        $size = null;
+        if (preg_match('/\((\d+)\)/', $value, $match)) {
+            $size = (int) $match[1];
+        }
+
+        return (new Product([
+            'slug' => $slug,
+            'name' => $value,
+            'is_listed' => false,
+        ]))->discreetLabel($size);
+    }
 }

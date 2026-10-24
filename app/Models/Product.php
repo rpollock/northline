@@ -67,9 +67,29 @@ class Product extends Model
             return $this->name;
         }
 
-        $size = $this->kitSize();
+        return $this->discreetLabel();
+    }
 
-        return $size ? 'Apex Kit R('.$size.')' : $this->name;
+    public function discreetLabel(?int $size = null): string
+    {
+        $code = $this->kitCode();
+        $size ??= $this->kitSize();
+
+        return $code && $size ? 'Apex Kit '.$code.'('.$size.')' : $this->name;
+    }
+
+    public function kitCode(): ?string
+    {
+        $slug = $this->familySlug();
+
+        return match (true) {
+            str_contains($slug, 'wolverineklik') => 'W',
+            str_contains($slug, 'klikjaro') => 'K',
+            str_contains($slug, 'klik-ghk') => 'G',
+            str_contains($slug, 'retaklik-2-0') => 'R2',
+            str_contains($slug, 'retaklik') => 'R',
+            default => null,
+        };
     }
 
     public function kitSize(): ?int

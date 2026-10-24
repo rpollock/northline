@@ -41,6 +41,23 @@ class BasketHandoffTest extends TestCase
         $this->assertSame($product->price, $cart->items()->firstOrFail()->unit_price);
     }
 
+    public function test_each_research_kit_has_its_own_basket_code(): void
+    {
+        $this->seed();
+
+        $this->assertSame('Apex Kit R(40)', Product::query()->where('slug', 'retaklik-research-kit')->firstOrFail()->basketName());
+        $this->assertSame('Apex Kit K(40)', Product::query()->where('slug', 'klikjaro-research-kit-40mg')->firstOrFail()->basketName());
+        $this->assertSame('Apex Kit W(40)', Product::query()->where('slug', 'wolverineklik-research-kit')->firstOrFail()->basketName());
+        $this->assertSame('Apex Kit G(100)', Product::query()->where('slug', 'klik-ghk-research-kit')->firstOrFail()->basketName());
+        $this->assertSame('Apex Kit R2(45)', Product::query()->where('slug', 'retaklik-2-0-research-kit')->firstOrFail()->basketName());
+
+        $wolverine = new \App\Models\OrderItem([
+            'product_slug' => 'wolverineklik-research-kit',
+            'product_name' => 'Apex Kit R(40)',
+        ]);
+        $this->assertSame('Apex Kit W(40)', $wolverine->product_name);
+    }
+
     public function test_unknown_products_are_rejected(): void
     {
         $this->seed();
