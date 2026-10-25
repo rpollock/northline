@@ -6,7 +6,8 @@
 
 @section('content')
     <section class="ap-shell py-10 lg:py-16">
-        <h1 class="font-display text-4xl font-bold text-ap-navy sm:text-5xl">Checkout</h1>
+        @include('partials.site-back')
+        <h1 class="font-display mt-4 text-4xl font-bold text-ap-navy sm:text-5xl">Checkout</h1>
         <p class="mt-3 max-w-2xl text-ap-muted">
             @if (($paymentProvider ?? 'dev') === 'stripe')
                 Pay with Apple Pay, Google Pay or card. We ship with Royal Mail once Stripe confirms the payment.
@@ -200,7 +201,7 @@
                     <a class="underline" href="{{ route('policies.show', 'returns') }}" target="_blank">returns</a> policies, and
                     <a class="underline" href="{{ route('policies.show', 'privacy') }}" target="_blank">privacy policy</a>.
                 </p>
-                <a href="{{ route('cart.show') }}" class="ap-btn-secondary mt-3 w-full">Back to basket</a>
+                @include('partials.site-back', ['backClass' => 'ap-btn-secondary mt-3 w-full'])
             </aside>
         </form>
     </section>

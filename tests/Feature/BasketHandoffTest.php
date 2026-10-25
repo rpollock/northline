@@ -41,6 +41,43 @@ class BasketHandoffTest extends TestCase
         $this->assertSame($product->price, $cart->items()->firstOrFail()->unit_price);
     }
 
+    public function test_back_returns_to_the_shop_page_the_customer_left(): void
+    {
+        $this->seed();
+        $product = Product::query()->where('external_variant_id', '58295343743311')->firstOrFail();
+
+        $response = $this->withHeader('Origin', 'http://127.0.0.1:8000')
+            ->post(route('checkout.handoff.store'), [
+                'items' => json_encode([
+                    ['external_variant_id' => $product->external_variant_id, 'quantity' => 1],
+                ]),
+                'return_to' => 'http://127.0.0.1:8000/cart',
+            ]);
+
+        $this->followRedirects($response)
+            ->assertOk()
+            ->assertSee('http://127.0.0.1:8000/cart', false)
+            ->assertDontSee('https://evil.test', false);
+    }
+
+    public function test_back_ignores_a_return_address_outside_the_shop(): void
+    {
+        $this->seed();
+        $product = Product::query()->where('external_variant_id', '58295343743311')->firstOrFail();
+
+        $response = $this->withHeader('Origin', 'http://127.0.0.1:8000')
+            ->post(route('checkout.handoff.store'), [
+                'items' => json_encode([
+                    ['external_variant_id' => $product->external_variant_id, 'quantity' => 1],
+                ]),
+                'return_to' => 'https://evil.test/cart',
+            ]);
+
+        $this->followRedirects($response)
+            ->assertOk()
+            ->assertDontSee('https://evil.test', false);
+    }
+
     public function test_each_research_kit_has_its_own_basket_code(): void
     {
         $this->seed();

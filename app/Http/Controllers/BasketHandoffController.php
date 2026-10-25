@@ -51,6 +51,8 @@ class BasketHandoffController extends Controller
             ]);
         }
 
+        $this->rememberReturnUrl($request);
+
         $token = Str::random(64);
 
         DB::transaction(function () use ($products, $quantities, $token): void {
@@ -94,6 +96,31 @@ class BasketHandoffController extends Controller
         return redirect()
             ->route('checkout.show')
             ->with('status', 'Your basket has been transferred securely.');
+    }
+
+    private function rememberReturnUrl(Request $request): void
+    {
+        $returnTo = $this->allowedReturnUrl((string) $request->input('return_to'));
+        if ($returnTo !== null) {
+            $request->session()->put('storefront.return_to', $returnTo);
+        }
+    }
+
+    private function allowedReturnUrl(string $url): ?string
+    {
+        $parts = parse_url(trim($url));
+        if (! is_array($parts) || ! in_array($parts['scheme'] ?? '', ['http', 'https'], true) || empty($parts['host'])) {
+            return null;
+        }
+
+        $origin = $parts['scheme'].'://'.$parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '');
+        foreach ($this->allowedOrigins() as $allowed) {
+            if (hash_equals($allowed, $origin)) {
+                return $url;
+            }
+        }
+
+        return null;
     }
 
     private function validateOrigin(Request $request): void
