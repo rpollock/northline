@@ -20,7 +20,7 @@ class OrderAlertMail extends Mailable
     {
         return new Envelope(
             from: new Address((string) (config('mail.from.address') ?: config('business.email')), 'Evora Pharma'),
-            subject: 'Paid order '.$this->order->order_number.' · £'.number_format((float) $this->order->total, 2),
+            subject: 'Someone placed an order · '.$this->order->customer_name.' · £'.number_format((float) $this->order->total, 2),
         );
     }
 
