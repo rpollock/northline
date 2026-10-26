@@ -52,6 +52,7 @@ class BasketHandoffController extends Controller
         }
 
         $this->rememberReturnUrl($request);
+        $this->rememberVisitor($request);
 
         $token = Str::random(64);
         $catalogueCart = (string) $request->input('catalogue_cart');
@@ -101,6 +102,14 @@ class BasketHandoffController extends Controller
         return redirect()
             ->route('checkout.show')
             ->with('status', 'Your basket has been transferred securely.');
+    }
+
+    private function rememberVisitor(Request $request): void
+    {
+        $visitor = (string) $request->input('visitor_id');
+        if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $visitor)) {
+            $request->session()->put('storefront.visitor_id', $visitor);
+        }
     }
 
     private function rememberReturnUrl(Request $request): void

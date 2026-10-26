@@ -84,6 +84,7 @@ class AppServiceProvider extends ServiceProvider
 
             dispatch(function (): void {
                 Artisan::call('orders:push-to-catalogue');
+                Artisan::call('page-views:push-to-catalogue');
             })->afterResponse();
         });
     }

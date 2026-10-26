@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('orders:push-to-catalogue')->everyMinute()->withoutOverlapping();
+Schedule::command('page-views:push-to-catalogue')->everyMinute()->withoutOverlapping();

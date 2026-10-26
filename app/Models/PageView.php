@@ -18,12 +18,15 @@ class PageView extends Model
         'device',
         'browser',
         'viewed_at',
+        'visitor_id',
+        'synced_to_catalogue_at',
     ];
 
     protected function casts(): array
     {
         return [
             'viewed_at' => 'datetime',
+            'synced_to_catalogue_at' => 'datetime',
         ];
     }
 }

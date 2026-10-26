@@ -61,14 +61,16 @@ class PageViewTracker
         return true;
     }
 
-    public function track(Request $request): void
+    public function track(Request $request): ?PageView
     {
         if (! $this->shouldTrack($request)) {
-            return;
+            return null;
         }
 
         $sessionId = (string) ($request->session()->getId() ?: Str::random(40));
-        $visitorId = $request->cookie(self::VISITOR_COOKIE) ?: (string) Str::uuid();
+        $visitorId = (string) ($request->session()->get('storefront.visitor_id')
+            ?: $request->cookie(self::VISITOR_COOKIE)
+            ?: Str::uuid());
         Cookie::queue(cookie(self::VISITOR_COOKIE, $visitorId, 60 * 24 * 365, httpOnly: true, sameSite: 'lax'));
 
         $path = '/'.ltrim($request->path(), '/');
@@ -83,14 +85,15 @@ class PageViewTracker
             ->exists();
 
         if ($recent) {
-            return;
+            return null;
         }
 
         $ua = (string) $request->userAgent();
         $ip = (string) $request->ip();
 
-        PageView::query()->create([
+        return PageView::query()->create([
             'session_id' => $sessionId,
+            'visitor_id' => $visitorId,
             'visitor_hash' => hash('sha256', $visitorId.'|'.$ip.'|'.config('app.key')),
             'path' => Str::limit($path, 490, ''),
             'full_url' => Str::limit($request->fullUrl(), 990, ''),
