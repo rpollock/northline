@@ -114,11 +114,6 @@
                 <p class="mt-4 text-sm leading-relaxed text-white/65">
                     Food supplements are not medicines and are not a substitute for a varied diet.
                 </p>
-                <ul class="mt-4 space-y-2 text-sm text-white/55">
-                    <li><a href="{{ route('seo.sitemap') }}" class="hover:text-white">Sitemap</a></li>
-                    <li><a href="{{ url('/llms.txt') }}" class="hover:text-white">llms.txt</a></li>
-                    <li><a href="{{ route('seo.feed.google') }}" class="hover:text-white">Google product feed</a></li>
-                </ul>
             </div>
         </div>
         <div class="border-t border-white/10">

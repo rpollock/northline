@@ -26,11 +26,6 @@
             <p class="mt-4 text-sm leading-relaxed text-white/65">
                 Products are supplied strictly for laboratory research purposes and are not intended for human or veterinary use.
             </p>
-            <ul class="mt-4 space-y-2 text-sm text-white/55">
-                <li><a href="{{ $storefront }}/sitemap.xml" class="hover:text-white">Sitemap</a></li>
-                <li><a href="{{ $storefront }}/llms.txt" class="hover:text-white">llms.txt</a></li>
-                <li><a href="{{ $storefront }}/feeds/google-merchant.xml" class="hover:text-white">Google product feed</a></li>
-            </ul>
         </div>
     </div>
     <div class="border-t border-white/10">
