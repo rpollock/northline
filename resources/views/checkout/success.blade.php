@@ -23,6 +23,14 @@
                         @endforeach
                     ]
                 });
+                @if ($sendTo = config('analytics.ads_conversion_send_to'))
+                gtag('event', 'conversion', {
+                    send_to: @json($sendTo),
+                    transaction_id: @json($order->order_number),
+                    value: {{ number_format((float) $order->total, 2, '.', '') }},
+                    currency: @json(strtoupper((string) config('stripe.currency', 'gbp')))
+                });
+                @endif
             }
         </script>
     @endif

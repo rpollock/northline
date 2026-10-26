@@ -27,6 +27,7 @@
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
+            gtag('set', 'linker', @json(['domains' => config('analytics.linker_domains', []), 'accept_incoming' => true]));
             @foreach ($ids as $id)
             gtag('config', @json($id));
             @endforeach
