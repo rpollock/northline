@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Services\CartService;
+use App\Services\EvoraCartEmailClient;
 use App\Services\FenaOpenBankingService;
 use App\Services\MolliePaymentService;
 use App\Services\PaymentLinkService;
@@ -65,6 +66,12 @@ class CheckoutController extends Controller
             'email' => ['nullable', 'email', 'max:255'],
             'shipping_method' => ['nullable', 'string'],
         ]);
+
+        $email = strtolower(trim((string) ($data['email'] ?? '')));
+        if ($email !== '' && $cart->email !== $email) {
+            $cart->update(['email' => $email]);
+            app(EvoraCartEmailClient::class)->remember($cart->catalogue_cart_token, $email);
+        }
 
         $resolved = $this->carts->resolveDiscount(
             $cart,

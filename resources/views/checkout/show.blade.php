@@ -291,9 +291,12 @@
                 }
             });
             codeInput.addEventListener('change', refresh);
-            document.getElementById('email')?.addEventListener('change', () => {
-                if (codeInput.value.trim() !== '') refresh();
-            });
+            const emailInput = document.getElementById('email');
+            const saveEmail = () => {
+                if ((emailInput?.value || '').includes('@')) refresh();
+            };
+            emailInput?.addEventListener('change', saveEmail);
+            emailInput?.addEventListener('blur', saveEmail);
             document.querySelectorAll('[data-shipping-method]').forEach((input) => {
                 input.addEventListener('change', () => {
                     if (quoted) paint(quoted);

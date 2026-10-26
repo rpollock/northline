@@ -54,13 +54,18 @@ class BasketHandoffController extends Controller
         $this->rememberReturnUrl($request);
 
         $token = Str::random(64);
+        $catalogueCart = (string) $request->input('catalogue_cart');
+        if (! preg_match('/^[A-Za-z0-9]{48}$/', $catalogueCart)) {
+            $catalogueCart = null;
+        }
 
-        DB::transaction(function () use ($products, $quantities, $token): void {
+        DB::transaction(function () use ($products, $quantities, $token, $catalogueCart): void {
             $cart = Cart::query()->create([
                 'session_id' => null,
                 'status' => 'active',
                 'handoff_token_hash' => hash('sha256', $token),
                 'handoff_expires_at' => now()->addMinutes(15),
+                'catalogue_cart_token' => $catalogueCart,
             ]);
 
             foreach ($quantities as $externalId => $quantity) {

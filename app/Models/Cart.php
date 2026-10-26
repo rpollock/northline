@@ -16,6 +16,7 @@ class Cart extends Model
         'status',
         'handoff_token_hash',
         'handoff_expires_at',
+        'catalogue_cart_token',
     ];
 
     protected function casts(): array
