@@ -167,6 +167,10 @@ class CheckoutController extends Controller
             'United Kingdom',
         ])->filter()->implode("\n");
 
+        if ($this->stripe->isConfigured()) {
+            $this->supersedePendingOrders($cart);
+        }
+
         $order = DB::transaction(function () use ($cart, $validated, $service, $subtotal, $discount, $shippingAmount, $total, $shippingAddress, $storedCode) {
             $userId = Auth::id() ?? $cart->user_id;
 
@@ -207,11 +211,16 @@ class CheckoutController extends Controller
                 ]);
             }
 
-            $cart->update([
+            $cartUpdates = [
                 'email' => strtolower($validated['email']),
                 'user_id' => $userId,
-                'status' => 'converted',
-            ]);
+            ];
+            // Stripe takes the customer away. Keep the basket until the payment
+            // is confirmed, so Back from the card page does not show an empty basket.
+            if (! $this->stripe->isConfigured()) {
+                $cartUpdates['status'] = 'converted';
+            }
+            $cart->update($cartUpdates);
 
             if ($userId && ($user = Auth::user())) {
                 $user->update([
@@ -363,6 +372,11 @@ class CheckoutController extends Controller
 
     public function cancel(Order $order): RedirectResponse
     {
+        if (! $order->isPaid() && $order->cart && $order->cart->status === 'converted') {
+            $order->cart->update(['status' => 'active']);
+            $this->carts->claimHandoffCart($order->cart);
+        }
+
         if (! $order->isPaid() && filled($order->payment_token)) {
             return redirect()
                 ->route('checkout.pay', [
@@ -374,7 +388,21 @@ class CheckoutController extends Controller
 
         return redirect()
             ->route('checkout.show')
-            ->with('status', 'Checkout cancelled. Your basket is still available.');
+            ->with('status', 'Payment cancelled. Your basket is still here.');
+    }
+
+    protected function supersedePendingOrders(\App\Models\Cart $cart): void
+    {
+        $pending = Order::query()
+            ->where('cart_id', $cart->id)
+            ->where('status', 'pending')
+            ->whereNull('paid_at')
+            ->get();
+
+        foreach ($pending as $order) {
+            $this->stripe->expire($order);
+            $order->update(['status' => 'cancelled']);
+        }
     }
 
     protected function startPayment(Order $order): RedirectResponse

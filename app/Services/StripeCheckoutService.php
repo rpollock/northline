@@ -105,6 +105,22 @@ class StripeCheckoutService
         return Session::retrieve($sessionId);
     }
 
+    public function expire(Order $order): void
+    {
+        if (! $this->isConfigured() || blank($order->stripe_checkout_session_id)) {
+            return;
+        }
+
+        try {
+            $session = Session::retrieve($order->stripe_checkout_session_id);
+            if ($session->status === 'open') {
+                $session->expire();
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
     public function markOrderPaidFromSession(Order $order, Session $session): Order
     {
         if ($order->status === 'paid' || $order->status === 'processing' || $order->status === 'shipped' || $order->status === 'completed') {

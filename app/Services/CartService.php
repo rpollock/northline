@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\EmailSubscriber;
+use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
@@ -17,43 +18,25 @@ class CartService
     public function current(): Cart
     {
         $sessionId = Session::getId();
+        $cart = $this->resolveActiveCart($sessionId);
 
-        if (Auth::check()) {
-            $cart = Cart::query()
-                ->where('user_id', Auth::id())
-                ->where('status', 'active')
-                ->first();
+        if ($cart && $cart->items()->exists()) {
+            $this->remember($cart, $sessionId);
 
-            if ($cart) {
-                $this->remember($cart, $sessionId);
-
-                return $cart->load('items.product');
-            }
+            return $cart->load('items.product');
         }
 
-        // Prefer remembered cart id (session + cookie) so checkout still works
-        // when the underlying session id rotates between requests.
-        foreach ([Session::get('cart_id'), request()->cookie(self::CART_COOKIE)] as $rememberedId) {
-            if (! $rememberedId) {
-                continue;
+        // Pay now marks the basket converted only after Stripe is paid. If the
+        // customer comes back before that, the converted basket is still theirs.
+        $recovered = $this->recoverUnpaidCart($sessionId);
+        if ($recovered) {
+            if ($cart && $cart->id !== $recovered->id && ! $cart->items()->exists()) {
+                $cart->update(['status' => 'abandoned']);
             }
+            $this->remember($recovered, $sessionId);
 
-            $cart = Cart::query()
-                ->where('id', $rememberedId)
-                ->where('status', 'active')
-                ->first();
-
-            if ($cart) {
-                $this->remember($cart, $sessionId);
-
-                return $cart->load('items.product');
-            }
+            return $recovered->load('items.product');
         }
-
-        $cart = Cart::query()
-            ->where('session_id', $sessionId)
-            ->where('status', 'active')
-            ->first();
 
         if (! $cart) {
             $cart = Cart::query()->create([
@@ -66,6 +49,127 @@ class CartService
         $this->remember($cart, $sessionId);
 
         return $cart->load('items.product');
+    }
+
+    protected function resolveActiveCart(string $sessionId): ?Cart
+    {
+        $remembered = $this->rememberedActiveCart();
+
+        if (Auth::check()) {
+            $userCart = Cart::query()
+                ->where('user_id', Auth::id())
+                ->where('status', 'active')
+                ->latest('id')
+                ->first();
+
+            if ($remembered && $userCart && $remembered->id !== $userCart->id) {
+                if ($remembered->items()->exists() && ! $userCart->items()->exists()) {
+                    $userCart->update(['status' => 'abandoned']);
+
+                    return $remembered;
+                }
+
+                if ($remembered->items()->exists() && $userCart->items()->exists()) {
+                    $this->mergeItems($remembered, $userCart);
+                    $remembered->items()->delete();
+                    $remembered->update(['status' => 'merged']);
+
+                    return $userCart->fresh();
+                }
+            }
+
+            if ($userCart && ($userCart->items()->exists() || ! $remembered || ! $remembered->items()->exists())) {
+                return $userCart;
+            }
+        }
+
+        if ($remembered) {
+            return $remembered;
+        }
+
+        return Cart::query()
+            ->where('session_id', $sessionId)
+            ->where('status', 'active')
+            ->latest('id')
+            ->first();
+    }
+
+    protected function rememberedActiveCart(): ?Cart
+    {
+        foreach ([Session::get('cart_id'), request()->cookie(self::CART_COOKIE)] as $rememberedId) {
+            if (! $rememberedId) {
+                continue;
+            }
+
+            $cart = Cart::query()
+                ->where('id', $rememberedId)
+                ->where('status', 'active')
+                ->first();
+
+            if ($cart) {
+                return $cart;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * A basket that was sent to Stripe and not paid is still the customer's basket.
+     */
+    protected function recoverUnpaidCart(string $sessionId): ?Cart
+    {
+        $rememberedIds = collect([Session::get('cart_id'), request()->cookie(self::CART_COOKIE)])
+            ->filter()
+            ->values();
+
+        $cart = Cart::query()
+            ->where('status', 'converted')
+            ->whereHas('items')
+            ->where(function ($query) use ($sessionId, $rememberedIds): void {
+                $query->where('session_id', $sessionId);
+                if ($rememberedIds->isNotEmpty()) {
+                    $query->orWhereIn('id', $rememberedIds->all());
+                }
+                if (Auth::check()) {
+                    $query->orWhere('user_id', Auth::id());
+                }
+            })
+            ->where('updated_at', '>=', now()->subDay())
+            ->latest('id')
+            ->first();
+
+        if (! $cart) {
+            return null;
+        }
+
+        $order = Order::query()->where('cart_id', $cart->id)->latest('id')->first();
+        if (! $order || $order->payment_method !== 'stripe' || $order->isPaid() || $order->status === 'cancelled') {
+            return null;
+        }
+
+        $cart->update(['status' => 'active']);
+
+        return $cart;
+    }
+
+    protected function mergeItems(Cart $from, Cart $into): void
+    {
+        foreach ($from->items as $item) {
+            $existing = $into->items()->where('product_id', $item->product_id)->first();
+            if ($existing) {
+                $existing->update([
+                    'quantity' => $existing->quantity + $item->quantity,
+                    'unit_price' => $item->unit_price,
+                ]);
+            } else {
+                $into->items()->create([
+                    'product_id' => $item->product_id,
+                    'quantity' => $item->quantity,
+                    'unit_price' => $item->unit_price,
+                ]);
+            }
+        }
     }
 
     protected function remember(Cart $cart, string $sessionId): void
