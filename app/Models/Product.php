@@ -16,6 +16,8 @@ class Product extends Model
         'summary',
         'description',
         'price',
+        'stock',
+        'allow_out_of_stock',
         'image_url',
         'image_alt',
         'is_bestseller',
@@ -30,6 +32,8 @@ class Product extends Model
     {
         return [
             'price' => 'decimal:2',
+            'stock' => 'integer',
+            'allow_out_of_stock' => 'boolean',
             'is_bestseller' => 'boolean',
             'is_featured' => 'boolean',
             'is_listed' => 'boolean',
@@ -59,6 +63,24 @@ class Product extends Model
     public function formattedPrice(): string
     {
         return '£'.number_format((float) $this->price, 2);
+    }
+
+    public function tracksStock(): bool
+    {
+        return $this->stock !== null;
+    }
+
+    public function canOrder(int $quantity): bool
+    {
+        if ($quantity < 1) {
+            return false;
+        }
+
+        if (! $this->tracksStock() || $this->allow_out_of_stock) {
+            return true;
+        }
+
+        return $this->stock >= $quantity;
     }
 
     public function basketName(): string

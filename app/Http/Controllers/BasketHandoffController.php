@@ -51,6 +51,15 @@ class BasketHandoffController extends Controller
             ]);
         }
 
+        foreach ($quantities as $externalId => $quantity) {
+            $product = $products->get($externalId);
+            if ($product && ! $product->canOrder($quantity)) {
+                throw ValidationException::withMessages([
+                    'items' => $product->basketName().' is out of stock.',
+                ]);
+            }
+        }
+
         $this->rememberReturnUrl($request);
         $this->rememberVisitor($request);
 

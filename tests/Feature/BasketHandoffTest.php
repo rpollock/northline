@@ -101,6 +101,24 @@ class BasketHandoffTest extends TestCase
         $this->assertSame('Apex Kit W(40)', $wolverine->product_name);
     }
 
+    public function test_out_of_stock_retaklik_20_cannot_be_transferred(): void
+    {
+        $this->seed();
+        $product = Product::query()->where('external_variant_id', '58295343743311')->firstOrFail();
+        $product->update(['stock' => 0, 'allow_out_of_stock' => false]);
+        $before = Cart::query()->count();
+
+        $this->withHeader('Origin', 'http://127.0.0.1:8000')
+            ->post(route('checkout.handoff.store'), [
+                'items' => json_encode([
+                    ['external_variant_id' => $product->external_variant_id, 'quantity' => 1],
+                ]),
+            ])
+            ->assertSessionHasErrors('items');
+
+        $this->assertSame($before, Cart::query()->count());
+    }
+
     public function test_unknown_products_are_rejected(): void
     {
         $this->seed();
