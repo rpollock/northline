@@ -2,7 +2,7 @@
     $seoTitle = trim($__env->yieldContent('title', config('seo.name')));
     $seoDescription = trim($__env->yieldContent('meta_description', config('seo.description')));
     $seoCanonical = trim($__env->yieldContent('canonical', url()->current()));
-    $seoRobots = trim($__env->yieldContent('meta_robots', 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'));
+    $seoRobots = trim($__env->yieldContent('meta_robots', 'noindex,nofollow'));
     $seoImage = trim($__env->yieldContent('og_image', asset(ltrim(config('seo.default_image'), '/'))));
     $seoType = trim($__env->yieldContent('og_type', 'website'));
     $seoLocale = config('seo.locale', 'en_GB');

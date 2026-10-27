@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             \App\Http\Middleware\CaptureAffiliateReferral::class,
             \App\Http\Middleware\TrackPageView::class,
+            \App\Http\Middleware\NoindexCheckoutHost::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('account.login'));

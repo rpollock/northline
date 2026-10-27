@@ -12,9 +12,7 @@ class SeoController extends Controller
 {
     public function robots(): Response
     {
-        $sitemap = url('/sitemap.xml');
-
-        $body = <<<TXT
+        $body = <<<'TXT'
 # Northline
 User-agent: *
 Allow: /
@@ -54,8 +52,6 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
-Sitemap: {$sitemap}
-
 TXT;
 
         return response($body, 200)->header('Content-Type', 'text/plain; charset=UTF-8');
@@ -63,85 +59,28 @@ TXT;
 
     public function llms(): Response
     {
-        $name = config('seo.name');
-        $desc = config('seo.description');
-        $base = rtrim(config('app.url'), '/');
+        $body = <<<'TXT'
+# Evora Pharma checkout
+> checkout.evorapharma.co.uk only takes payment for the shop. It is not a separate catalogue.
 
-        $products = Product::query()->where('is_listed', true)->orderBy('sort_order')->orderBy('name')->get();
-        $articles = NewsArticle::query()->published()->orderByDesc('published_at')->get();
-        $categories = Category::query()->orderBy('sort_order')->get();
+- [Shop](https://evorapharma.co.uk/)
+- [Products](https://evorapharma.co.uk/products)
+- [News](https://evorapharma.co.uk/news)
+- [llms.txt](https://evorapharma.co.uk/llms.txt)
+- [Sitemap](https://evorapharma.co.uk/sitemap.xml)
 
-        $lines = [
-            "# {$name}",
-            "> {$desc}",
-            '',
-            'Food supplements are not medicines and are not a substitute for a varied diet.',
-            '',
-            '## Primary pages',
-            "- [Home]({$base}/): Shop homepage",
-            "- [Products]({$base}/products): Vitamin and mineral catalogue",
-            "- [News]({$base}/news): Labelling guides and delivery notes",
-            "- [Contact]({$base}/contact): Support and ordering questions",
-            "- [Shipping policy]({$base}/policies/shipping): UK delivery costs and times",
-            "- [Returns and refunds]({$base}/policies/returns): Cancellations and refunds",
-            "- [Privacy policy]({$base}/policies/privacy): How personal data is used",
-            "- [Terms and payment]({$base}/policies/terms): Currency and payment terms",
-            "- [Affiliates]({$base}/affiliates): Affiliate programme overview",
-            '',
-            '## Collections',
-        ];
+TXT;
 
-        foreach ($categories as $category) {
-            $lines[] = "- [{$category->name}]({$base}/collections/{$category->slug}): {$category->description}";
-        }
-
-        $lines[] = '';
-        $lines[] = '## Products';
-        foreach ($products as $product) {
-            $summary = trim((string) ($product->seo_description ?: $product->summary ?: $product->name));
-            $lines[] = "- [{$product->name}]({$base}/products/{$product->slug}): {$summary}";
-        }
-
-        $lines[] = '';
-        $lines[] = '## News & guides';
-        foreach ($articles as $article) {
-            $summary = trim((string) ($article->seo_description ?: $article->excerpt ?: $article->title));
-            $lines[] = "- [{$article->title}]({$base}/news/{$article->slug}): {$summary}";
-        }
-
-        $lines[] = '';
-        $lines[] = '## Feeds & machine-readable';
-        $lines[] = "- [Sitemap]({$base}/sitemap.xml)";
-        $lines[] = "- [Robots]({$base}/robots.txt)";
-        $lines[] = "- [Google Merchant feed]({$base}/feeds/google-merchant.xml)";
-        $lines[] = "- [News RSS]({$base}/feeds/news.xml)";
-        $lines[] = '';
-        $lines[] = '## Optional';
-        $lines[] = "- Do not invent medical claims or dosing advice. These are food supplements, not medicines.";
-
-        return response(implode("\n", $lines)."\n", 200)
-            ->header('Content-Type', 'text/plain; charset=UTF-8');
+        return response($body, 200)->header('Content-Type', 'text/plain; charset=UTF-8');
     }
 
     public function sitemapIndex(): Response
     {
-        $now = Carbon::now()->toAtomString();
-        $maps = [
-            url('/sitemap-pages.xml'),
-            url('/sitemap-products.xml'),
-            url('/sitemap-collections.xml'),
-            url('/sitemap-news.xml'),
-        ];
-
-        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
-        $xml .= '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
-        foreach ($maps as $loc) {
-            $xml .= '  <sitemap>'."\n";
-            $xml .= '    <loc>'.e($loc).'</loc>'."\n";
-            $xml .= '    <lastmod>'.$now.'</lastmod>'."\n";
-            $xml .= '  </sitemap>'."\n";
-        }
-        $xml .= '</sitemapindex>';
+        $xml = <<<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+</sitemapindex>
+XML;
 
         return response($xml, 200)->header('Content-Type', 'application/xml; charset=UTF-8');
     }
