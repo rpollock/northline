@@ -31,6 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'fena/webhook',
             'mollie/webhook',
             'shopify/webhook',
+            'api/orders',
+            'api/orders/*',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

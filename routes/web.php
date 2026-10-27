@@ -10,6 +10,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\FenaWebhookController;
 use App\Http\Controllers\MollieWebhookController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\OrderApiController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PolicyController;
 use App\Http\Controllers\SeoController;
@@ -90,6 +91,12 @@ Route::get('/checkout/mollie/{order:order_number}/{token}', [CheckoutController:
 Route::get('/checkout/cancel/{order}', [CheckoutController::class, 'cancel'])->name('checkout.cancel');
 
 Route::post('/stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
+Route::post('/api/orders/{orderNumber}/cancel', [OrderApiController::class, 'cancel'])
+    ->where('orderNumber', '[A-Za-z0-9\-]+')
+    ->name('orders.api.cancel');
+Route::delete('/api/orders/{orderNumber}', [OrderApiController::class, 'destroy'])
+    ->where('orderNumber', '[A-Za-z0-9\-]+')
+    ->name('orders.api.forget');
 Route::post('/fena/webhook', FenaWebhookController::class)->name('fena.webhook');
 Route::post('/mollie/webhook', MollieWebhookController::class)->name('mollie.webhook');
 Route::post('/shopify/webhook', ShopifyWebhookController::class)->name('shopify.webhook');

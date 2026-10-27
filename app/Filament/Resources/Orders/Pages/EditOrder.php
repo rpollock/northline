@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources\Orders\Pages;
 
+use App\Filament\Resources\Orders\OrderActions;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Services\RoyalMail\RoyalMailShippingService;
 use Filament\Actions\Action;
-use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -58,7 +58,8 @@ class EditOrder extends EditRecord
                     );
                 }),
 
-            DeleteAction::make(),
+            OrderActions::cancel(),
+            OrderActions::deleteUnpaid(),
         ];
     }
 }

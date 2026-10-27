@@ -37,6 +37,28 @@ class EvoraOrderClient
         }
     }
 
+    public function forget(Order $order): bool
+    {
+        if (! $this->configured()) {
+            return false;
+        }
+
+        try {
+            $request = Http::acceptJson()->timeout(8);
+            if ($this->token() !== '') {
+                $request = $request->withToken($this->token());
+            }
+
+            $request->delete($this->baseUrl().'/api/orders/'.rawurlencode($order->order_number))->throw();
+
+            return true;
+        } catch (RequestException $exception) {
+            report($exception);
+
+            return false;
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */

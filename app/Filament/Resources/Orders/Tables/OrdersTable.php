@@ -2,12 +2,12 @@
 
 namespace App\Filament\Resources\Orders\Tables;
 
+use App\Filament\Resources\Orders\OrderActions;
 use App\Models\Order;
 use App\Services\PaymentLinkService;
 use App\Services\RoyalMail\RoyalMailShippingService;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
@@ -128,11 +128,13 @@ class OrdersTable
                             ['Content-Type' => 'application/pdf']
                         );
                     }),
+                OrderActions::cancel(),
+                OrderActions::deleteUnpaid(),
                 EditAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    OrderActions::deleteUnpaidBulk(),
                 ]),
             ]);
     }
