@@ -151,14 +151,6 @@
                             <label class="text-xs font-bold tracking-wide uppercase text-ap-muted" for="notes">Order notes</label>
                             <textarea id="notes" name="notes" rows="3" class="mt-1 w-full rounded-md border border-ap-line px-3 py-2.5">{{ old('notes') }}</textarea>
                         </div>
-                        <label class="flex items-start gap-3 text-sm text-ap-muted">
-                            <input type="checkbox" name="research_confirm" value="1" class="mt-1" @checked(old('research_confirm')) required>
-                            @if ($cart->items->contains(fn ($item) => $item->product && ! $item->product->is_listed))
-                                <span>I understand these products are supplied for laboratory research only, and are not for human or veterinary use.</span>
-                            @else
-                                <span>I understand these are food supplements, not medicines, and not a substitute for a varied diet. I will not exceed the stated dose, and I will keep them away from children.</span>
-                            @endif
-                        </label>
                     </div>
                 </div>
             </div>
@@ -193,7 +185,15 @@
                 </div>
                 <p class="mt-2 text-xs text-ap-muted">@if (($paymentProvider ?? 'dev') === 'stripe') Apple Pay, Google Pay and cards are on the secure payment page. @else We’ll email a payment link immediately. @endif</p>
                 <p class="mt-2 text-xs text-ap-muted">All prices are in {{ config('business.currency') }} ({{ config('business.currency_symbol') }}). Payment is taken in full when you order.</p>
-                <button type="submit" class="ap-btn mt-6 w-full">@if (($paymentProvider ?? 'dev') === 'stripe') Pay now @else Checkout @endif</button>
+                <label class="mt-6 flex items-start gap-3 text-sm text-ap-muted">
+                    <input type="checkbox" name="research_confirm" value="1" class="mt-1" @checked(old('research_confirm')) required>
+                    @if ($cart->items->contains(fn ($item) => $item->product && ! $item->product->is_listed))
+                        <span>I understand these products are supplied for laboratory research only, and are not for human or veterinary use.</span>
+                    @else
+                        <span>I understand these are food supplements, not medicines, and not a substitute for a varied diet. I will not exceed the stated dose, and I will keep them away from children.</span>
+                    @endif
+                </label>
+                <button type="submit" class="ap-btn mt-4 w-full">@if (($paymentProvider ?? 'dev') === 'stripe') Pay now @else Checkout @endif</button>
                 <p class="mt-3 text-center text-xs text-ap-muted">
                     By placing your order you agree to our
                     <a class="underline" href="{{ route('policies.show', 'terms') }}" target="_blank">terms and payment terms</a>,
