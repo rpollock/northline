@@ -4,8 +4,6 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Services\CartService;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -31,7 +29,6 @@ class AppServiceProvider extends ServiceProvider
             }
         });
 
-        $this->copyOrdersToCatalogue();
         $this->deliverMailInProduction();
     }
 
@@ -69,23 +66,5 @@ class AppServiceProvider extends ServiceProvider
         if ($local) {
             Log::error('Order email is not being delivered. Add RESEND_API_KEY on this server, then redeploy.');
         }
-    }
-
-    private function copyOrdersToCatalogue(): void
-    {
-        if ($this->app->runningUnitTests() || $this->app->runningInConsole()) {
-            return;
-        }
-
-        $this->app->booted(function (): void {
-            if (! Cache::add('evora-order-backfill', true, now()->addMinutes(10))) {
-                return;
-            }
-
-            dispatch(function (): void {
-                Artisan::call('orders:push-to-catalogue');
-                Artisan::call('page-views:push-to-catalogue');
-            })->afterResponse();
-        });
     }
 }
