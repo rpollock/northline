@@ -15,6 +15,9 @@ class OrderItem extends Model
         'quantity',
         'unit_price',
         'line_total',
+        'supplier_unit_cost',
+        'supplier_paid_quantity',
+        'supplier_paid_at',
     ];
 
     protected function casts(): array
@@ -22,6 +25,9 @@ class OrderItem extends Model
         return [
             'unit_price' => 'decimal:2',
             'line_total' => 'decimal:2',
+            'supplier_unit_cost' => 'decimal:2',
+            'supplier_paid_quantity' => 'integer',
+            'supplier_paid_at' => 'datetime',
         ];
     }
 
