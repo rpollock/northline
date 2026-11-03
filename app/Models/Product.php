@@ -16,6 +16,7 @@ class Product extends Model
         'summary',
         'description',
         'price',
+        'supplier_unit_cost',
         'stock',
         'allow_out_of_stock',
         'image_url',
@@ -32,6 +33,7 @@ class Product extends Model
     {
         return [
             'price' => 'decimal:2',
+            'supplier_unit_cost' => 'decimal:2',
             'stock' => 'integer',
             'allow_out_of_stock' => 'boolean',
             'is_bestseller' => 'boolean',

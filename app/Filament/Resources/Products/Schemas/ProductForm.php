@@ -4,8 +4,8 @@ namespace App\Filament\Resources\Products\Schemas;
 
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -44,6 +44,13 @@ class ProductForm
                             ->numeric()
                             ->prefix('£')
                             ->step(0.01),
+                        TextInput::make('supplier_unit_cost')
+                            ->label('Supplier cost per pen')
+                            ->numeric()
+                            ->prefix('£')
+                            ->minValue(0)
+                            ->step(0.01)
+                            ->helperText('Used as the default cost in Supplier credit.'),
                         TextInput::make('sort_order')
                             ->numeric()
                             ->default(0),

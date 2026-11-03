@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Services\AffiliateService;
 use App\Services\CartService;
 use App\Services\EvoraCartEmailClient;
+use App\Services\EvoraCouponClient;
+use App\Services\EvoraOrderClient;
 use App\Services\FenaOpenBankingService;
 use App\Services\MolliePaymentService;
 use App\Services\PaymentLinkService;
@@ -16,6 +20,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CheckoutController extends Controller
@@ -138,12 +143,12 @@ class CheckoutController extends Controller
             $validated['discount_code'] ?? null
         );
         if ($resolved['message']) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'discount_code' => $resolved['message'],
             ]);
         }
         $discount = $resolved['amount'];
-        $affiliateCode = app(\App\Services\AffiliateService::class)
+        $affiliateCode = app(AffiliateService::class)
             ->codeFromRequest($validated['discount_code'] ?? null);
         $storedCode = null;
         if ($discount > 0) {
@@ -208,6 +213,7 @@ class CheckoutController extends Controller
                     'quantity' => $item->quantity,
                     'unit_price' => $item->unit_price,
                     'line_total' => round($item->quantity * (float) $item->unit_price, 2),
+                    'supplier_unit_cost' => $item->product?->supplier_unit_cost,
                 ]);
             }
 
@@ -238,11 +244,11 @@ class CheckoutController extends Controller
         });
 
         if ($resolved['coupon']) {
-            app(\App\Services\EvoraCouponClient::class)->redeem($resolved['code'], $order->order_number);
+            app(EvoraCouponClient::class)->redeem($resolved['code'], $order->order_number);
         }
 
         $order->load('items');
-        app(\App\Services\EvoraOrderClient::class)->push($order);
+        app(EvoraOrderClient::class)->push($order);
 
         if ($this->stripe->isConfigured()) {
             return $this->startPayment($order);
@@ -391,7 +397,7 @@ class CheckoutController extends Controller
             ->with('status', 'Payment cancelled. Your basket is still here.');
     }
 
-    protected function supersedePendingOrders(\App\Models\Cart $cart): void
+    protected function supersedePendingOrders(Cart $cart): void
     {
         $pending = Order::query()
             ->where('cart_id', $cart->id)
