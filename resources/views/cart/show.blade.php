@@ -54,6 +54,9 @@
                         <span class="font-bold">£{{ number_format($subtotal, 2) }}</span>
                     </div>
                     <p class="mt-2 text-xs text-ap-muted">Shipping calculated at checkout (Royal Mail).</p>
+                    <p class="mt-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+                        Due to high order volumes, dispatch may take up to one additional working day.
+                    </p>
                     <a href="{{ route('checkout.show') }}" class="ap-btn mt-6 w-full">Checkout</a>
                     <a href="{{ route('products.index') }}" class="ap-btn-secondary mt-3 w-full">Continue shopping</a>
                 </aside>
