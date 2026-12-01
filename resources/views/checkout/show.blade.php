@@ -134,9 +134,6 @@
                             </label>
                         @endforeach
                     </div>
-                    <p class="mt-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
-                        Due to high order volumes, dispatch may take up to one additional working day. We’ll email your tracking details once your order has been sent.
-                    </p>
                 </div>
 
                 <div class="rounded-[1.4rem] border border-ap-line bg-ap-white p-6">
