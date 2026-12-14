@@ -10,7 +10,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
     @include('partials.google-tags-body')
-    @if (request()->routeIs('checkout.success', 'checkout.show', 'checkout.pay'))
+    @if (request()->routeIs('checkout.success', 'checkout.show', 'checkout.pay', 'cart.show'))
         @include('partials.evora-storefront-header')
     @endif
     @unless (request()->routeIs('checkout.show', 'cart.show', 'checkout.success', 'checkout.pay'))
@@ -72,7 +72,7 @@
         @yield('content')
     </main>
 
-    @if (request()->routeIs('checkout.success', 'checkout.show', 'checkout.pay'))
+    @if (request()->routeIs('checkout.success', 'checkout.show', 'checkout.pay', 'cart.show'))
         @include('partials.evora-storefront-footer')
     @endif
     @unless (request()->routeIs('cart.show', 'checkout.success', 'checkout.show', 'checkout.pay'))
